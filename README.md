@@ -1814,78 +1814,93 @@ const verification = await paymish.products.verifyDiscountCode(
 
 ### Recipients Resource (`paymish.recipients`)
 
-#### `getRecipientList(params, [options])`
+#### `getRecipientList(params, options?)`
 
 Retrieves a paginated list of transfer recipients for a business.
 
-- `params (Object, Required)`
-  - `businessId (string, Required)` — The unique identifier for the business.
-  - `limit (integer, Required)` — Number of results to return per page.
-  - `page (integer, Required)` — Current page number for pagination.
-  - `status (boolean, Optional)` — Filter by recipient status (`true` for active, `false` for inactive).
-  - `searchRecipientAccountName (string, Optional)` — Search filter for recipient account name.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/transfer/get-recipient-list`
+- `params: GetRecipientListParams` **(Required)**
+  - `businessId: string | number` — Business identifier.
+  - `limit: number` — Number of results per page.
+  - `page: number` — Page number to retrieve.
+  - `status?: boolean` — Optional filter by active (`true`) or inactive (`false`) recipient status.
+  - `searchRecipientAccountName?: string` — Optional search filter for recipient account name.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<RecipientRecord[]>>`
 
 ```javascript
-const recipients = await paymish.recipients.getRecipientList(
-  {
-    businessId: "biz_123",
-    limit: 10,
-    page: 1,
-    status: true,
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { GetRecipientListParams } from "paymish-typescript-sdk";
+
+const params: GetRecipientListParams = {
+  businessId: "BIZ_001",
+  limit: 10,
+  page: 1,
+  status: true,
+  searchRecipientAccountName: "Adebayo",
+};
+
+const recipients = await paymish.recipients.getRecipientList(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `getRecipientDetails(identifier, [options])`
+#### `getRecipientDetails(identifier, options?)`
 
-Retrieves details for a specific recipient by recipient code.
+Retrieves details for a specific transfer recipient by recipient code string or an object containing `recipientCode`.
 
-- `identifier (string | Object, Required)` — Recipient code string or an options object containing recipientCode.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/transfer/get-recipient-details`
+- `identifier: RecipientCodeInput` **(Required)** — Recipient code (`string`) or an object containing `recipientCode`.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<RecipientRecord>>`
 
 ```javascript
 const recipient = await paymish.recipients.getRecipientDetails("RCP_12345", {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
-#### `deleteRecipient(identifier, [options])`
+#### `deleteRecipient(identifier, options?)`
 
-Deletes a transfer recipient by recipient ID.
+Deletes a transfer recipient by recipient ID or an object containing `recipientId`.
 
-- `identifier (string | Object, Required)` — Recipient ID string or an options object containing recipientId.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `DELETE /api/transaction-service/external/v1/transfer/recipient`
+- `identifier: RecipientIdInput` (Required) — Recipient ID (`string | number`) or an object containing `recipientId`.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<RecipientRecord>>`
 
 ```javascript
-await paymish.recipients.deleteRecipient("rec_12345", {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+await paymish.recipients.deleteRecipient("RCP_ID_99", {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
-#### `blacklistRecipient(payload, [options])`
+#### `blacklistRecipient(payload, options?)`
 
 Blacklists or unblacklists a transfer recipient.
 
-- `payload (Object, Required)`
-  - `recipientId (number | string, Required)` — ID of the recipient to be blacklisted.
-  - `isBlackListed (boolean, Required)` — Flag to indicate if the recipient should be blacklisted.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/transfer/blacklist-recipient`
+- `payload: BlacklistRecipientPayload` **(Required)**
+  - `recipientId: RecipientId` (`string | number`) — Recipient identifier.
+  - `isBlackListed: boolean` — Whether to blacklist (`true`) or unblacklist (`false`) the recipient.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<RecipientRecord>>`
 
 ```javascript
-await paymish.recipients.blacklistRecipient(
-  {
-    recipientId: 1,
-    isBlackListed: true,
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { BlacklistRecipientPayload } from "paymish-typescript-sdk";
+
+const blacklistPayload: BlacklistRecipientPayload = {
+  recipientId: "RCP_ID_99",
+  isBlackListed: true,
+};
+
+const updated = await paymish.recipients.blacklistRecipient(blacklistPayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
 ### Settlements Resource (`paymish.settlements`)
 
-#### `listSettlements([params], [options])`
+#### `listSettlements(params?, options?)`
 
 Retrieves a list of settlements with optional filtering and pagination.
 
