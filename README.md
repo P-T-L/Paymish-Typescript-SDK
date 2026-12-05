@@ -1952,160 +1952,178 @@ const txList = await paymish.settlements.listSettlementTransactions(
 
 ### SplitPages Resource (`paymish.splitPages`)
 
-#### `createSplitPage(payload, [options])`
+#### `createSplitPage(payload, options?)`
 
-Creates a new split page.
+Creates a new split page configuration.
 
-- `payload (Object, Required)`
-  - `name (string, Required)` — Name of the split page.
-  - `type (string, Required)` — The type of split (e.g., `percentage`, `fixed`).
-  - `currency (string, Required)` — Currency code for the split (e.g., `NGN`).
-  - `integration (integer, Required)` — Integration identifier for the split.
-  - `domain (string, Required)` — Domain associated with the split page.
-  - `active (boolean, Required)` — Indicates if the split page is active.
-  - `bearer_type (string, Optional)` — Type of bearer associated with the split.
-  - `bearer_subaccount (string, Optional)` — Subaccount associated with the bearer.
-  - `createdAt (string, Optional)` — Date and time when the split page was created.
-  - `updatedAt (string, Optional)` — Date and time when the split page was last updated.
-  - `is_dynamic (boolean, Optional)` — Indicates if the split is dynamic.
-  - `subaccounts (Array<Object>, Optional)` — Array of subaccounts.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const splitPage = await paymish.splitPages.createSplitPage(
-  {
-    name: "fdhfdh",
-    type: "percentage",
-    currency: "NGN",
-    integration: 12345,
-    domain: "test",
-    active: true,
-    is_dynamic: true,
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `getAllSplitPages(params, [options])`
-
-Retrieves a paginated list of all split pages with optional filters.
-
-- `params (Object, Required)`
-  - `page (integer, Required)` — The page number to retrieve.
-  - `limit (integer, Required)` — The number of items per page.
-  - `sort (string, Required)` — Sorting criteria (e.g., `createdAt:desc`).
-  - `searchString (string, Optional)` — A search string to filter results.
-  - `status (boolean, Optional)` — Filter by status (`true` for active, `false` for inactive).
-  - `splitType (string, Optional)` — The type of split (e.g., `percentage`, `fixed`).
-  - `category (boolean, Optional)` — Filter by category.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/split-page`
+- `payload: CreateSplitPagePayload` **(Required)**
+  - `name: string` — Split page name.
+  - `type: string` — Split type (e.g., `"percentage"`, `"fixed"`).
+  - `currency: string` — Currency code (e.g., `"NGN"`).
+  - `integration: number` — Integration identifier.
+  - `domain: string` — Domain associated with the split page.
+  - `active: boolean` — Whether the split page is active.
+  - `bearer_type?: string` — Optional fee bearer type.
+  - `bearer_subaccount?: string` — Optional fee bearer subaccount code.
+  - `createdAt?: string` — Optional creation timestamp.
+  - `updatedAt?: string` — Optional last-updated timestamp.
+  - `is_dynamic?: boolean` — Optional dynamic split indicator.
+  - `subaccounts?: SplitSubaccountConfig[]` — Optional subaccount split entries.
+  - `id?: number` — Optional split page identifier.
+  - `split_code?: string` — Optional split page code.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SplitPageRecord[]>>`
 
 ```javascript
-const splitPages = await paymish.splitPages.getAllSplitPages(
-  {
-    page: 1,
-    limit: 10,
-    sort: "createdAt:desc",
-    status: true,
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
+import type { CreateSplitPagePayload } from "paymish-typescript-sdk";
 
-#### `getSplitPageById(identifier, [options])`
+const payload: CreateSplitPagePayload = {
+  name: "Tuition Split Page",
+  type: "percentage",
+  currency: "NGN",
+  integration: 12,
+  domain: "live",
+  active: true,
+  subaccounts: [{ sub_account_id: "ACCT_SUB_01", share: 20 }],
+};
 
-Retrieves a split page by its unique identifier.
-
-- `identifier (number | string | Object, Required)` — Split page ID or an options object containing `id`.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const splitPage = await paymish.splitPages.getSplitPageById(55, {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+const created = await paymish.splitPages.createSplitPage(payload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
-#### `updateSplitPage(identifier, payload, [options])`
+#### `getAllSplitPages(params, options?)`
 
-Updates an existing split page by ID.
+Retrieves a paginated list of all split pages with required pagination and sort parameters plus optional filters.
 
-- `identifier (number | string | Object, Required)` — Split page ID or an options object containing `id`.
-- `payload (Object, Required)` — Update payload containing fields to update (e.g., `{ name: "hi2" }`).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/split-page/all`
+- `params: GetAllSplitPagesParams` **(Required)**
+  - `page: number` — Page number to retrieve.
+  - `limit: number` — Number of items per page.
+  - `sort: string` — Sort order or criteria.
+  - `searchString?: string` — Optional search query string.
+  - `status?: boolean` — Optional active/inactive status filter.
+  - `splitType?: string` — Optional split type filter (`"percentage"`, `"fixed"`).
+  - `category?: boolean` — Optional category filter.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SplitPageRecord[]>>`
+
+```javascript
+import type { GetAllSplitPagesParams } from "paymish-typescript-sdk";
+
+const params: GetAllSplitPagesParams = {
+  page: 1,
+  limit: 10,
+  sort: "DESC",
+  splitType: "percentage",
+};
+
+const pages = await paymish.splitPages.getAllSplitPages(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `getSplitPageById(identifier, options?)`
+
+Retrieves a split page by its ID or an object containing `id`.
+
+- **Endpoint:** `GET /api/transaction-service/external/v1/split-page/{id}`
+- `identifier: SplitPageIdentifierInput` **(Required)** — Split page ID (`number | string`) or an object containing `id`.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
+
+```javascript
+const page = await paymish.splitPages.getSplitPageById(42, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `updateSplitPage(identifier, payload, options?)`
+
+Updates an existing split page by ID (accepts (`id`, `payload`, `options`) or a single object containing `id` and update fields).
+
+- **Endpoint:** `PUT /api/transaction-service/external/v1/split-page/{id}`
+- `identifier: SplitPageIdentifierInput | UpdateSplitPagePayload` **(Required)** — Split page ID (`number | string`) or an object containing `id`.
+- `payload?: UpdateSplitPagePayload` **(Optional when `id` is passed inside `identifier`)** — Fields to update on the split page (such as `name`, `active`, or `subaccounts`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
 ```javascript
 const updated = await paymish.splitPages.updateSplitPage(
-  55,
-  { name: "hi2" },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  42,
+  { name: "Updated Tuition Split Page", active: true },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `deleteSplitPage(identifier, [options])`
+#### `deleteSplitPage(identifier, options?)`
 
-Deletes a split page by its ID.
+Deletes a split page by ID or an object containing `id`.
 
-- `identifier (number | string | Object, Required)` — Split page ID or an options object containing `id`.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `DELETE /api/transaction-service/external/v1/split-page/{id}`
+- `identifier: SplitPageIdentifierInput` **(Required)** — Split page ID (`number | string`) or an object containing `id`.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
 ```javascript
-await paymish.splitPages.deleteSplitPage(55, {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+await paymish.splitPages.deleteSplitPage(42, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
-#### `addSubaccountToSplitPage(identifier, payload, [options])`
+#### `addSubaccountToSplitPage(identifier, payload?, options?)`
 
 Adds a subaccount to an existing split page.
 
-- `identifier (number | string | Object, Required)` — Split page ID or an options object containing `id`.
-- `payload (Object, Required)`
-  - `share (integer, Required)` — Share of the subaccount.
-  - `sub_account_id (string, Required)` — Subaccount code.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/split-page/{id}/subaccount/add`
+- `identifier: SplitPageIdentifierInput | SplitSubaccountActionPayload` **(Required)** — Split page ID (`number | string`) or an object containing `id`.
+- `payload?: SplitSubaccountActionPayload` **(Optional when `id` is passed inside `identifier`)**
+  - `share: number` — Subaccount share allocation.
+  - `sub_account_id: string` — Subaccount identifier.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
 ```javascript
 await paymish.splitPages.addSubaccountToSplitPage(
-  55,
-  {
-    share: 30,
-    sub_account_id: "ACCT_123",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  42,
+  { share: 15, sub_account_id: "ACCT_SUB_02" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `updateSubaccountInSplitPage(identifier, payload, [options])`
+#### `updateSubaccountInSplitPage(identifier, payload?, options?)`
 
-Updates a subaccount in an existing split page.
+Updates an existing subaccount configuration on a split page.
 
-- `identifier (number | string | Object, Required)` — Split page ID or an options object containing `id`.
-- `payload (Object, Required)`
-  - `share (integer, Required)` — Share of the subaccount.
-  - `sub_account_id (string, Required)` — Subaccount code.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `PUT /api/transaction-service/external/v1/split-page/{id}/subaccount/update`
+- `identifier: SplitPageIdentifierInput | SplitSubaccountActionPayload` **(Required)** — Split page ID (`number | string`) or an object containing `id`.
+- `payload?: SplitSubaccountActionPayload` **(Optional when `id` is passed inside `identifier`)**
+  - `share: number` — Updated subaccount share allocation.
+  - `sub_account_id: string` — Subaccount identifier.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
 ```javascript
 await paymish.splitPages.updateSubaccountInSplitPage(
-  55,
-  {
-    share: 40,
-    sub_account_id: "ACCT_123",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  42,
+  { share: 25, sub_account_id: "ACCT_SUB_02" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `deleteSubaccountFromSplitPage(identifier, [options])`
+#### `deleteSubaccountFromSplitPage(identifier, options?)`
 
-Removes a subaccount from a split page.
+Deletes or removes a subaccount from a split page.
 
-- `identifier (number | string | Object, Required)` — Split page ID or an options object containing id.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `DELETE /api/transaction-service/external/v1/split-page/{id}/subaccount/delete`
+- `identifier: SplitPageIdentifierInput` **(Required)** — Split page ID (`number | string`) or an object containing `id`.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
 ```javascript
-await paymish.splitPages.deleteSubaccountFromSplitPage(55, {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+await paymish.splitPages.deleteSubaccountFromSplitPage(42, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
