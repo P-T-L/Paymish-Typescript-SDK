@@ -1902,47 +1902,51 @@ const updated = await paymish.recipients.blacklistRecipient(blacklistPayload, {
 
 #### `listSettlements(params?, options?)`
 
-Retrieves a list of settlements with optional filtering and pagination.
+Retrieves a paginated list of settlements with optional status, date range, and pagination filters.
 
-- `params (Object, Optional)`
-  - `page (integer, Optional)` — Page number for pagination.
-  - `limit (integer, Optional)` — Number of results to return per page.
-  - `status (string, Optional)` — Settlement status (e.g., `Paid`, `Unpaid`).
-  - `from (string, Optional)` — Settlement date on or after this day (`YYYY-MM-DD`).
-  - `to (string, Optional)` — Settlement date on or before this day (`YYYY-MM-DD`).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/settlements`
+- `params?: ListSettlementsParams` **(Optional)**
+  - `page?: number` — Page number for pagination.
+  - `limit?: number` — Number of items to return per page.
+  - `status?: string` — Settlement status filter (e.g., `"Paid"`, `"Unpaid"`).
+  - `from?: string` — Start settlement date (`YYYY-MM-DD`).
+  - `to?: string` — End settlement date (`YYYY-MM-DD`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SettlementRecord[]>>`
 
 ```javascript
-const settlements = await paymish.settlements.listSettlements(
-  {
-    page: 1,
-    limit: 10,
-    status: "Paid",
-    from: "2026-01-01",
-    to: "2026-10-31",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { ListSettlementsParams } from "paymish-typescript-sdk";
+
+const params: ListSettlementsParams = {
+  page: 1,
+  limit: 20,
+  status: "Paid",
+  from: "2026-11-01",
+  to: "2026-11-30",
+};
+
+const settlements = await paymish.settlements.listSettlements(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `listSettlementTransactions(reference, [params], [options])`
+#### `listSettlementTransactions(reference, params?, options?)`
 
-Retrieves a list of transactions associated with a specific settlement reference.
+Retrieves transactions associated with a specific settlement reference, with optional pagination.
 
-- `reference (string | Object, Required)` — The settlement reference string (e.g., `PAY_xxx`) or an options object containing `reference`.
-- `params (Object, Optional)`
-  - `page (integer, Optional)` — Page number for pagination.
-  - `limit (integer, Optional)` — Number of results to return per page.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/settlements/{reference}/transactions`
+- `reference: SettlementReferenceInput` **(Required)** — Settlement reference string (e.g., `"PAY_xxx"`) or an object containing `reference`.
+- `params?: ListSettlementTransactionsParams` **(Optional)**
+  - `page?: number` — Page number for pagination.
+  - `limit?: number` — Number of items to return per page.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SettlementTransactionRecord[]>>`
 
 ```javascript
-const transactions = await paymish.settlements.listSettlementTransactions(
-  "PAY_12345",
-  {
-    page: 1,
-    limit: 10,
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+const txList = await paymish.settlements.listSettlementTransactions(
+  "PAY_987654321",
+  { page: 1, limit: 15 },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
