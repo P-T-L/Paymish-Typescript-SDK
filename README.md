@@ -2241,115 +2241,131 @@ await paymish.subaccounts.deleteSubaccount(88, {
 
 ### Subscription Resource (`paymish.subscription`)
 
-#### `getAllSubscriptions(params, [options])`
+#### `getAllSubscriptions(params?, options?)`
 
-Retrieves a paginated list of all subscriptions with optional query filters.
+Retrieves a paginated list of subscriptions with optional filter, date-window, and sorting parameters.
 
-- `params (Object, Optional)`
-  - `page (integer, Optional)` — Page number for pagination.
-  - `limit (integer, Optional)` — Number of records per page.
-  - `name (string, Optional)` — Filter subscriptions by name.
-  - `status (string, Optional)` — Filter subscriptions by status (e.g., `active`, `expired`).
-  - `amount (number, Optional)` — Filter subscriptions by amount.
-  - `expiry_start (string, Optional)` — Filter subscriptions expiring after a specific date.
-  - `expiry_end (string, Optional)` — Filter subscriptions expiring before a specific date.
-  - `sort (string, Optional)` — Sort subscriptions by a specific field (e.g., `createdAt`).
-  - `order (string, Optional)` — Sort order (`asc` for ascending, `desc` for descending).
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const subscriptions = await paymish.subscription.getAllSubscriptions(
-  {
-    page: 1,
-    limit: 10,
-    status: "active",
-    sort: "createdAt",
-    order: "desc",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `createSubscription(payload, [options])`
-
-Creates a new subscription.
-
-- `payload (Object, Required)`
-  - `planId (number, Required)` — The ID of the subscription plan.
-  - `planName (string, Required)` — The name of the subscription plan.
-  - `customerId (string, Required)` — The ID of the customer subscribing.
-  - `amount (number, Required)` — The amount charged for the subscription.
-  - `nextPaymentDate (string, Required)` — The date of the next payment.
-  - `startDate (string, Required)` — The start date of the subscription.
-  - `subscriptionCode (string, Required)` — A unique code for the subscription.
-  - `paymentCount (integer, Required)` — The number of payments made so far.
-  - `interval (string, Required)` — The interval of payments (e.g., `monthly`, `yearly`).
-  - `status (string, Required)` — The status of the subscription (e.g., `active`, `canceled`).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/payment-service/external/v1/subscription/all`
+- `params?: GetAllSubscriptionsParams` **(Optional)**
+  - `page?: number` — Page number for pagination.
+  - `limit?: number` — Number of records per page.
+  - `name?: string` — Filter by subscription or plan name.
+  - `status?: string` — Filter by subscription status (e.g., `"active"`, `"expired"`).
+  - `amount?: number` — Filter by subscription amount.
+  - `expiry_start?: string` — Lower bound expiry date filter.
+  - `expiry_end?: string` — Upper bound expiry date filter.
+  - `sort?: string` — Field name to sort by (e.g., `"createdAt"`).
+  - `order?: "asc" | "desc" | string` — Sort direction (`"asc"` or `"desc"`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SubscriptionRecord[]>>`
 
 ```javascript
-const subscription = await paymish.subscription.createSubscription(
-  {
-    planId: 10,
-    planName: "Gold Plan",
-    customerId: "CUST_123",
-    amount: 5000,
-    nextPaymentDate: "2026-12-01",
-    startDate: "2026-11-01",
-    subscriptionCode: "SUB_123",
-    paymentCount: 1,
-    interval: "monthly",
-    status: "active",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
+import type { GetAllSubscriptionsParams } from "paymish-typescript-sdk";
 
-#### `getSubscriptionById(identifier, [options])`
+const params: GetAllSubscriptionsParams = {
+  page: 1,
+  limit: 20,
+  status: "active",
+  sort: "createdAt",
+  order: "desc",
+};
 
-Retrieves a subscription by its unique ID.
-
-- `identifier (number | string | Object, Required)` — Subscription ID or an options object containing `id`.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const subscription = await paymish.subscription.getSubscriptionById(1, {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+const subscriptions = await paymish.subscription.getAllSubscriptions(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
-#### `updateSubscription(identifier, payload, [options])`
+#### `createSubscription(payload, options?)`
 
-Updates an existing subscription by ID.
+Creates a new recurring subscription for a customer and plan.
 
-- `identifier (number | string | Object, Required)` — Subscription ID or an options object containing id.
-- `payload (Object, Required)` — Update payload containing fields to update (e.g., { status: "canceled" }).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/payment-service/external/v1/subscription`
+- `payload: CreateSubscriptionPayload` **(Required)**
+  - `planId: number | string` — Subscription plan identifier.
+  - `planName: string` — Subscription plan name.
+  - `customerId: string` — Subscribing customer identifier.
+  - `amount: number` — Recurring charge amount.
+  - `nextPaymentDate: string` — Scheduled date for the next payment.
+  - `startDate: string` — Subscription start date.
+  - `subscriptionCode: string` — Unique subscription code.
+  - `paymentCount: number` — Number of completed payments so far.
+  - `interval: string` — Billing interval (e.g., `"monthly"`, `"yearly"`).
+  - `status: string` — Subscription status (e.g., `"active"`, `"canceled"`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SubscriptionRecord>>`.
+
+```javascript
+import type { CreateSubscriptionPayload } from "paymish-typescript-sdk";
+
+const payload: CreateSubscriptionPayload = {
+  planId: 5,
+  planName: "Pro Monthly",
+  customerId: "CUS_001",
+  amount: 15000,
+  nextPaymentDate: "2027-01-06",
+  startDate: "2026-12-06",
+  subscriptionCode: "SUB_2026_001",
+  paymentCount: 1,
+  interval: "monthly",
+  status: "active",
+};
+
+const created = await paymish.subscription.createSubscription(payload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `getSubscriptionById(identifier, options?)`
+
+Retrieves a subscription by its ID or an object containing `id`.
+
+- **Endpoint:** `GET /api/payment-service/external/v1/subscription/{id}`
+- `identifier: SubscriptionIdentifierInput` **(Required)** — Subscription ID (`number | string`) or an object containing `id`.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SubscriptionRecord>>`.
+
+```javascript
+const sub = await paymish.subscription.getSubscriptionById(101, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `updateSubscription(identifier, payload?, options?)`
+
+Updates an existing subscription by ID (accepts `(id, payload, options)` or a single object containing `id` and update fields).
+
+- **Endpoint:** `PUT /api/payment-service/external/v1/subscription/{id}`
+- `identifier: SubscriptionIdentifierInput | UpdateSubscriptionPayload` **(Required)** — Subscription ID (`number | string`) or an object containing `id`.
+- `payload?: UpdateSubscriptionPayload` **(Optional when `id` is passed inside identifier)** — Subscription fields to update.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SubscriptionRecord>>`.
 
 ```javascript
 const updated = await paymish.subscription.updateSubscription(
-  1,
+  101,
   { status: "canceled" },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
-#### `deleteSubscription(identifier, [options])`
+#### `deleteSubscription(identifier, options?)`
 
-Deletes a subscription by its unique ID.
+Deletes a subscription by its ID or an object containing `id`.
 
-- `identifier (number | string | Object, Required)` — Subscription ID or an options object containing `id`.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `DELETE /api/payment-service/external/v1/subscription/{id}`
+- `identifier: SubscriptionIdentifierInput` **(Required)** — Subscription ID (`number | string`) or an object containing `id`.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<SubscriptionRecord>>`.
 
 ```javascript
-await paymish.subscription.deleteSubscription(1, {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+await paymish.subscription.deleteSubscription(101, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
 ### Transaction Resource (`paymish.transaction`)
 
-#### `getAllTransactions(params, [options])`
+#### `getAllTransactions(params?, options?)`
 
 Retrieves a paginated list of all transactions with optional query filters.
 
