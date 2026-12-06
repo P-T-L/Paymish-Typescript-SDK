@@ -2344,7 +2344,7 @@ Updates an existing subscription by ID (accepts `(id, payload, options)` or a si
 const updated = await paymish.subscription.updateSubscription(
   101,
   { status: "canceled" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
@@ -2365,418 +2365,419 @@ await paymish.subscription.deleteSubscription(101, {
 
 ### Transaction Resource (`paymish.transaction`)
 
-#### `getAllTransactions(params?, options?)`
+#### `getDocuments(params, options?)`
 
-Retrieves a paginated list of all transactions with optional query filters.
+Retrieves a paginated list of transaction documents with required pagination/business parameters and optional filters.
 
-- `params (Object, Optional)`
-  - `page (integer, Optional)` — Page number for pagination.
-  - `limit (integer, Optional)` — Number of records per page.
-  - `status (string, Optional)` — Filter transactions by status.
-  - `reference (string, Optional)` — Filter by transaction reference.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const transactions = await paymish.transaction.getAllTransactions(
-  {
-    page: 1,
-    limit: 10,
-    status: "success",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `getTransactionByReference(params, [options])`
-
-Retrieves details of a specific transaction by its reference.
-
-- `params (Object, Required)`
-  - `businessId (integer, Required)` — Business ID.
-  - `reference (string, Required)` — Transaction reference.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/list`
+- `params: GetTransactionDocumentsParams` **(Required)**
+  - `businessId: number | string` — Unique business identifier.
+  - `limit: number` — Number of records per page.
+  - `page: number` — Page number to retrieve.
+  - `reference?: string` — Customer reference filter.
+  - `transactionReference?: string` — Transaction reference filter.
+  - `pageId?: string` — Payment page ID filter.
+  - `status?: string` — Transaction status (e.g., `"completed"`, `"fail"`, `"initiated"`, `"reversed"`).
+  - `channel?: string` — Payment channel (e.g., `"NIBSS"`, `"CARD"`, `"EBILL"`, `"NQR"`, `"USSD"`).
+  - `amount?: string | number` — Transaction amount filter.
+  - `search?: string` — Search string filter.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord[]>>`
 
 ```javascript
-const transaction = await paymish.transaction.getTransactionByReference(
-  {
-    businessId: 8,
-    reference: "TXN_12345",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { GetTransactionDocumentsParams } from "paymish-typescript-sdk";
+
+const params: GetTransactionDocumentsParams = {
+  businessId: 10,
+  limit: 20,
+  page: 1,
+  status: "completed",
+  channel: "CARD",
+};
+
+const transactions = await paymish.transaction.getDocuments(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `getTransactionDetails(params, [options])`
+#### `transactionWithCard(payload, options?)`
 
-Retrieves transaction details using a business ID and reference or ID.
+Initiates a card transaction.
 
-- `params (Object, Required)`
-  - `businessId (integer, Required)` — Business ID.
-  - `reference (string, Optional)` — Transaction reference.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/transaction-with-card`
+- `payload: TransactionWithCardPayload` **(Required)**
+  - `businessId: number | string` — Business identifier.
+  - `customerId: number | string` — Customer identifier.
+  - `planId: number | string` — Plan identifier.
+  - `channel: string` — Transaction channel.
+  - `amount: number` — Transaction amount.
+  - `cardNumber: number | string` — Card number.
+  - `expiryYear: number | string` — Card expiry year.
+  - `expiryMonth: number | string` — Card expiry month.
+  - `cvv: number | string` — Card security code.
+  - `ipAddress?: string` — Optional customer IP address.
+  - `fees?: number` — Optional transaction fees.
+  - `message?: string` — Optional transaction message.
+  - `isLive?: boolean` — Optional live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
 ```javascript
-const details = await paymish.transaction.getTransactionDetails(
-  {
-    businessId: 8,
-    reference: "TXN_12345",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { TransactionWithCardPayload } from "paymish-typescript-sdk";
+
+const cardPayload: TransactionWithCardPayload = {
+  businessId: 10,
+  customerId: 45,
+  planId: 2,
+  channel: "CARD",
+  amount: 25000,
+  cardNumber: "5399830000000001",
+  expiryYear: "2028",
+  expiryMonth: "09",
+  cvv: "123",
+  isLive: true,
+};
+
+const tx = await paymish.transaction.transactionWithCard(cardPayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `transactionWithCard(payload, [options])`
+#### `transactionWithNdd(payload, options?)`
 
-Creates a transaction using a card payment channel.
+Initiates a transaction using NDD (Direct Debit).
 
-- `payload (Object, Required)`
-  - `businessId (integer, Required)` — ID of the business.
-  - `customerId (integer, Required)` — ID of the customer.
-  - `amount (number, Required)` — Amount of the transaction.
-  - `cardNumber (string, Required)` — Card number.
-  - `expiryMonth (string, Required)` — Card expiry month.
-  - `expiryYear (string, Required)` — Card expiry year.
-  - `cvv (string, Required)` — Card CVV.
-  - `channel (string, Optional)` — Channel of the transaction (e.g., `card`).
-  - `ipAddress (string, Optional)` — IP address of the transaction.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/transaction-with-ndd`
+- `payload: TransactionWithNddPayload` **(Required)**
+  - `businessId: number | string` — Business identifier.
+  - `customerId: number | string` — Customer identifier.
+  - `planId: number | string` — Plan identifier.
+  - `channel: string` — Transaction channel.
+  - `amount: number` — Transaction amount.
+  - `ndd: NdDetailsPayload` — Direct debit configuration object.
+  - `ipAddress?: string` — Optional customer IP address.
+  - `fees?: number` — Optional transaction fees.
+  - `message?: string` — Optional transaction message.
+  - `isLive?: boolean` — Optional live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
 ```javascript
-const transaction = await paymish.transaction.transactionWithCard(
-  {
-    businessId: 8,
-    customerId: 165,
-    amount: 152,
-    cardNumber: "4111111111111111",
-    expiryMonth: "12",
-    expiryYear: "28",
-    cvv: "123",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { TransactionWithNddPayload } from "paymish-typescript-sdk";
+
+const nddPayload: TransactionWithNddPayload = {
+  businessId: 10,
+  customerId: 45,
+  planId: 2,
+  channel: "NDD",
+  amount: 15000,
+  ndd: { mandateCode: "MND_001" },
+};
+
+const tx = await paymish.transaction.transactionWithNdd(nddPayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `transactionWithNdd(payload, [options])`
+#### `transactionWithQr(payload, options?)`
 
-Creates a transaction with NDD (Direct Debit).
+Initiates a QR-based payment transaction.
 
-- `payload (Object, Required)`
-  - `businessId (integer, Required)` — ID of the business.
-  - `customerId (integer, Required)` — ID of the customer.
-  - `planId (integer, Required)` — ID of the plan.
-  - `channel (string, Required)` — Channel of the transaction.
-  - `amount (number, Required)` — Amount of the transaction.
-  - `ndd (Object, Required)` — NDD details object.
-  - `ipAddress (string, Optional)` — IP address of the transaction.
-  - `fees (number, Optional)` — Fees associated with the transaction.
-  - `message (string, Optional)` — Message associated with the transaction.
-  - `isLive (boolean, Optional)` — Flag indicating if the transaction is live.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/transaction-with-qr`
+- `payload: TransactionWithQrPayload` **(Required)**
+  - `businessId: number | string` — Business identifier.
+  - `customerId: number | string` — Customer identifier.
+  - `planId: number | string` — Plan identifier.
+  - `channel: string` — Transaction channel.
+  - `amount: number` — Transaction amount.
+  - `mch_no: string` — Merchant number.
+  - `sub_mch_no: string` — Sub-merchant number.
+  - `ipAddress?: string` — Optional customer IP address.
+  - `fees?: number` — Optional transaction fees.
+  - `message?: string` — Optional transaction message.
+  - `isLive?: boolean` — Optional live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
 ```javascript
-const transaction = await paymish.transaction.transactionWithNdd(
-  {
-    businessId: 8,
-    customerId: 165,
-    planId: 10,
-    channel: "NDD",
-    amount: 152,
-    ndd: { mandateId: "MND_123" },
-    message: "Test message",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { TransactionWithQrPayload } from "paymish-typescript-sdk";
+
+const qrPayload: TransactionWithQrPayload = {
+  businessId: 10,
+  customerId: 45,
+  planId: 2,
+  channel: "NQR",
+  amount: 8000,
+  mch_no: "MCH_100",
+  sub_mch_no: "SUB_200",
+};
+
+const tx = await paymish.transaction.transactionWithQr(qrPayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `transactionWithQr(payload, [options])`
+#### `getBankList(params?, options?)`
 
-Initiates a transaction with a QR code.
+Retrieves the list of available banks.
 
-- `payload (Object, Required)`
-  - `businessId (integer, Required)` — Unique identifier for the business.
-  - `customerId (integer, Required)` — Unique identifier for the customer.
-  - `planId (integer, Required)` — Unique identifier for the plan.
-  - `channel (string, Required)` — The channel through which the transaction is made.
-  - `amount (number, Required)` — Amount of the transaction.
-  - `mch_no (string, Required)` — Merchant number.
-  - `sub_mch_no (string, Required)` — Sub-merchant number.
-  - `ipAddress (string, Optional)` — IP address of the customer.
-  - `fees (number, Optional)` — Fees associated with the transaction.
-  - `message (string, Optional)` — Additional message or information.
-  - `isLive (boolean, Optional)` — Indicates if the transaction is in a live environment.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const transaction = await paymish.transaction.transactionWithQr(
-  {
-    businessId: 8,
-    customerId: 165,
-    planId: 10,
-    channel: "NQR",
-    amount: 152,
-    mch_no: "M0000005463",
-    sub_mch_no: "S0000007263",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `getBankList(params, [options])`
-
-Retrieves the list of banks.
-
-- `params (Object, Optional)`
-  - `isLive (boolean, Optional)` — Flag to indicate if the environment is live.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/bank-list`
+- `params?: GetBankListParams` **(Optional)**
+  - `isLive?: boolean | string` — Optional live environment filter.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<BankListItem[]>>`
 
 ```javascript
 const banks = await paymish.transaction.getBankList(
   { isLive: true },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `transactionWithBank(payload, [options])`
+#### `transactionWithBank(payload, options?)`
 
 Creates a transaction with a bank.
 
-- `payload (Object, Required)`
-  - `businessId (integer, Required)` — ID of the business.
-  - `customerId (integer, Required)` — ID of the customer.
-  - `channel (string, Required)` — Channel of the transaction.
-  - `amount (number, Required)` — Amount of the transaction.
-  - `AccountNumber (string, Required)` — Account number for the transaction.
-  - `DestinationInstitutionCode (string, Required)` — Institution code of the destination bank.
-  - `pageId (integer, Optional)` — ID of the page.
-  - `orderId (integer, Optional)` — ID of the order.
-  - `ipAddress (string, Optional)` — IP address associated with the transaction.
-  - `fees (number, Optional)` — Fees associated with the transaction.
-  - `message (string, Optional)` — Message associated with the transaction.
-  - `location (string, Optional)` — Location coordinates.
-  - `isLive (boolean, Optional)` — Flag indicating if the transaction is live.
-- `options (Object, Optional)` — Custom per-request options.
+Initiates a bank-based payment transaction.
+
+- **Endpoint:** `POST /api/transaction-service/external/v1/transaction-with-bank`
+- `payload: TransactionWithBankPayload` **(Required)**
+  - `businessId: number | string` — Business identifier.
+  - `customerId: number | string` — Customer identifier.
+  - `channel: string` — Transaction channel.
+  - `amount: number` — Transaction amount.
+  - `AccountNumber: string` — Account number.
+  - `DestinationInstitutionCode: string` — Destination bank institution code.
+  - `pageId?: number | string` — Optional payment page ID.
+  - `orderId?: number | string` — Optional order ID.
+  - `ipAddress?: string` — Optional IP address.
+  - `fees?: number` — Optional transaction fees.
+  - `message?: string` — Optional message.
+  - `location?: string` — Optional location coordinates.
+  - `isLive?: boolean` — Optional live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
 ```javascript
-const transaction = await paymish.transaction.transactionWithBank(
+import type { TransactionWithBankPayload } from "paymish-typescript-sdk";
+
+const bankPayload: TransactionWithBankPayload = {
+  businessId: 10,
+  customerId: 45,
+  channel: "NIBSS",
+  amount: 30000,
+  AccountNumber: "0123456789",
+  DestinationInstitutionCode: "058",
+};
+
+const tx = await paymish.transaction.transactionWithBank(bankPayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `verifyBankDetails(payload, options?)`
+
+Verifies bank account details using the destination institution code and account number.
+
+- **Endpoint:** `POST /api/transaction-service/external/v1/bank-verify`
+- `payload: VerifyBankDetailsPayload` **(Required)**
+  - `DestinationInstitutionCode: string` — Destination bank institution code.
+  - `AccountNumber: string` — Account number to verify.
+  - `isLive?: boolean` — Optional live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<BankVerificationResult>>`
+
+```javascript
+const verifiedBank = await paymish.transaction.verifyBankDetails(
   {
-    businessId: 18,
-    customerId: 8,
-    channel: "NIBSS",
-    amount: 100,
-    AccountNumber: "1780004070",
-    DestinationInstitutionCode: "999998",
+    DestinationInstitutionCode: "058",
+    AccountNumber: "0123456789",
+    isLive: true,
   },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `verifyBankDetails(payload, [options])`
+#### `transactionWithUssd(payload, options?)`
 
-Verifies bank details (account number and destination institution code).
+Initiates a USSD payment transaction.
 
-- `payload (Object, Required)`
-  - `DestinationInstitutionCode (string, Required)` — Institution code of the destination bank.
-  - `AccountNumber (string, Required)` — Account number to verify.
-  - `isLive (boolean, Optional)` — Flag indicating if the verification is live.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const verification = await paymish.transaction.verifyBankDetails(
-  {
-    DestinationInstitutionCode: "999998",
-    AccountNumber: "0051762787",
-    isLive: false,
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `transactionWithUssd(payload, [options])`
-
-Creates a transaction with USSD.
-
-- `payload (Object, Required)`
-  - `businessId (integer, Required)` — ID of the business.
-  - `customerId (integer, Required)` — ID of the customer.
-  - `channel (string, Required)` — Channel of the transaction.
-  - `amount (number, Required)` — Amount of the transaction.
-  - `pageId (integer, Optional)` — ID of the page.
-  - `orderId (integer, Optional)` — ID of the order.
-  - `ipAddress (string, Optional)` — IP address associated with the transaction.
-  - `fees (number, Optional)` — Fees associated with the transaction.
-  - `message (string, Optional)` — Message associated with the transaction.
-  - `location (string, Optional)` — Location coordinates.
-  - `isLive (boolean, Optional)` — Flag indicating if the transaction is live.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/transaction-with-ussd`
+- `payload: TransactionWithUssdPayload` **(Required)**
+  - `businessId: number | string` — Business identifier.
+  - `customerId: number | string` — Customer identifier.
+  - `channel: string` — Transaction channel.
+  - `amount: number` — Transaction amount.
+  - `pageId?: number | string` — Optional payment page ID.
+  - `orderId?: number | string` — Optional order ID.
+  - `ipAddress?: string` — Optional IP address.
+  - `fees?: number` — Optional transaction fees.
+  - `message?: string` — Optional message.
+  - `location?: string` — Optional location coordinates.
+  - `isLive?: boolean` — Optional live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
 ```javascript
-const transaction = await paymish.transaction.transactionWithUssd(
+const ussdTx = await paymish.transaction.transactionWithUssd(
   {
-    businessId: 18,
-    customerId: 8,
+    businessId: 10,
+    customerId: 45,
     channel: "USSD",
-    amount: 100,
-    message: "message",
+    amount: 5000,
   },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
 #### `verifyUssdTransaction(payload, [options])`
 
-Verifies a transaction initiated with USSD.
+Verifies the status of a USSD transaction.
 
-- `payload (Object, Required)`
-  - `ussdTransactionId (string, Required)` — The USSD transaction ID to verify.
-  - `isLive (boolean, Optional)` — Flag indicating if the verification is live.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/transaction-with-ussd-verify`
+- `payload: VerifyUssdTransactionPayload` **(Required)**
+  - `ussdTransactionId: string` — USSD transaction identifier.
+  - `isLive?: boolean` — Optional live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
 ```javascript
-const verification = await paymish.transaction.verifyUssdTransaction(
-  {
-    ussdTransactionId: "24091010410290301050",
-    isLive: false,
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+const ussdStatus = await paymish.transaction.verifyUssdTransaction(
+  { ussdTransactionId: "USSD_TX_001", isLive: true },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `refundTransaction(payload, [options])`
+#### `refundTransaction(payload, options?)`
 
-Refunds a transaction by transaction reference.
+Refunds a transaction (full or partial) by transaction reference.
 
-- `payload (Object, Required)`
-  - `transactionRef (string, Required)` — The reference ID of the transaction to be refunded.
-  - `amount (number, Required)` — Amount to refund.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/refund-transaction`
+- `payload: RefundTransactionPayload` **(Required)**
+  - `transactionRef: string` — Reference of the transaction to refund.
+  - `amount: number` — Refund amount.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<RefundRecord>>`
 
 ```javascript
 const refund = await paymish.transaction.refundTransaction(
-  {
-    transactionRef: "TXN_waTjNBitbamwNnLuavU1xd",
-    amount: 100,
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { transactionRef: "TX_REF_001", amount: 5000 },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `getRefundList(params, [options])`
+#### `getRefundList(params, options?)`
 
-Retrieves a paginated list of refunds with query filters.
+Retrieves a paginated list of refunds with optional status, amount, refund reference, and date filters.
 
-- `params (Object, Required)`
-  - `businessId (integer, Required)` — Business ID.
-  - `limit (integer, Required)` — Limit of records per page.
-  - `page (integer, Required)` — Current page number.
-  - `status (string, Optional)` — Refund status.
-  - `amount (number, Optional)` — Amount.
-  - `filterAmount (string, Optional)` — Filter amount modifier (`gt`, `lt`, `eq`).
-  - `from (string, Optional)` — From date (ISO 8601).
-  - `refundRefId (string, Optional)` — Refund ID or reference.
-  - `to (string, Optional)` — To date (ISO 8601).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/refund-list`
+- `params: GetRefundListParams` **(Required)**
+  - `businessId: number | string` — Business identifier.
+  - `limit: number` — Number of records per page.
+  - `page: number` — Page number to retrieve.
+  - `status?: string` — Optional refund status filter.
+  - `amount?: number` — Optional refund amount filter.
+  - `filterAmount?: "gt" | "lt" | "eq" | string` — Optional comparison operator for amount.
+  - `from?: string` — Optional start date filter (ISO timestamp or date string).
+  - `refundRefId?: string` — Optional refund reference or ID filter.
+  - `to?: string` — Optional end date filter (ISO timestamp or date string).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<RefundRecord[]>>`
 
 ```javascript
 const refunds = await paymish.transaction.getRefundList(
-  {
-    businessId: 100,
-    limit: 10,
-    page: 1,
-    status: "completed",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { businessId: 10, limit: 15, page: 1 },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `getRefundDetails(params, [options])`
+#### `getRefundDetails(params, options?)`
 
-Retrieves refund details using a business ID and either a transaction reference or a refund ID.
+Retrieves refund details using a business ID and either a transaction `reference` or a `refundId`.
 
-- `params (Object, Required)`
-  - `businessId (integer, Required)` — Business ID.
-  - `reference (string, Optional)` — Transaction reference.
-  - `refundId (string, Optional)` — Refund ID.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/refund-details`
+- `params: GetRefundDetailsParams` **(Required)**
+  - `businessId: number | string` — Business identifier.
+  - `reference?: string` — Transaction reference (required if `refundId` is omitted).
+  - `refundId?: string` — Refund identifier (required if `reference` is omitted).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<RefundRecord>>`
 
 ```javascript
 const details = await paymish.transaction.getRefundDetails(
-  {
-    businessId: 100,
-    reference: "TXN_waTjNBitbamwNnLuavU1xd",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { businessId: 10, reference: "TX_REF_001" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `getRefundByReference(params, [options])`
+#### `getRefundByReference(params, options?)`
 
 Retrieves refund details by business ID and refund reference.
 
-- `params (Object, Required)`
-  - `businessId (integer, Required)` — Business ID.
-  - `reference (string, Required)` — Refund reference.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/refund-by-reference`
+- `params: GetRefundByReferenceParams` **(Required)**
+  - `businessId: number | string` — Business identifier.
+  - `reference: string` — Refund reference.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<RefundRecord>>`
 
 ```javascript
-const refund = await paymish.transaction.getRefundByReference(
-  {
-    businessId: 100,
-    reference: "REF_98765",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+const refundByRef = await paymish.transaction.getRefundByReference(
+  { businessId: 10, reference: "REF_123" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
 #### `verifyAccount(payload, [options])`
 
-Verifies an account (e.g. for card refunds or account resolution).
+Verifies a bank account using a bank code and account number.
 
-- `payload (Object, Required)`
-  - `bankCode (string, Required)` — Bank code.
-  - `accountNumber (string, Required)` — Account number.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/verify-account`
+- `payload: VerifyAccountPayload` **(Required)**
+  - `bankCode: string` — Bank code.
+  - `accountNumber: string` — Account number.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<AccountVerificationResult>>`
 
 ```javascript
-const verification = await paymish.transaction.verifyAccount(
-  {
-    bankCode: "058",
-    accountNumber: "1234567890",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+const account = await paymish.transaction.verifyAccount(
+  { bankCode: "058", accountNumber: "0123456789" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `getDebitAccounts(params, [options])`
+#### `getDebitAccounts(params?, options?)`
 
-Retrieves debit accounts with balances.
+Retrieves debit accounts and their balances.
 
-- `params (Object, Optional)`
-  - `isLive (string|boolean, Optional)` — Live mode flag (true/false).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/debit-accounts`
+- `params?: GetDebitAccountsParams` **(Optional)**
+  - `isLive?: boolean | string` — Optional live environment filter.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<DebitAccountRecord[]>>`
 
 ```javascript
-const accounts = await paymish.transaction.getDebitAccounts(
-  { isLive: "true" },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+const debitAccounts = await paymish.transaction.getDebitAccounts(
+  { isLive: true },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `getScheduledTransactions(params, [options])`
+#### `getScheduledTransactions(params, options?)`
 
-Retrieves scheduled transactions.
+Retrieves scheduled transactions for a given schedule ID.
 
-- `params (Object, Required)`
-  - `scheduleId (string, Required)` — Schedule ID.
-  - `isLive (string|boolean, Optional)` — Live mode flag (true/false).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/scheduled-transactions`
+- `params: GetScheduledTransactionsParams` **(Required)**
+  - `scheduleId: string` — Schedule identifier.
+  - `isLive?: boolean | string` — Optional live environment filter.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<ScheduledTransactionRecord[]>>`
 
 ```javascript
 const scheduled = await paymish.transaction.getScheduledTransactions(
-  {
-    scheduleId: "sch_123",
-    isLive: "true",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { scheduleId: "SCH_001", isLive: true },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
