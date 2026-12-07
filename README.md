@@ -3061,112 +3061,128 @@ const recipients = await paymish.transfers.listRecipients(
 
 ### Utility Resource (`paymish.utility`)
 
-#### `fetchBillerGroups([params], [options])`
+#### `fetchBillerGroups(params?, options?)`
 
-Fetches biller groups.
+Retrieves available utility biller groups with optional query parameters.
 
-- `params (Object, Optional)` — Optional query parameters.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const billerGroups = await paymish.utility.fetchBillerGroups(
-  {},
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `fetchBillersByGroupId(groupId, [options])`
-
-Fetches billers by biller group ID.
-
-- `groupId (number|string, Required)` — The ID of the biller group.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/payment-service/external/v1/utility/biller-groups`
+- `params?: UtilityQueryParams` **(Optional)** — Optional query parameters.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<BillerGroupRecord[]>>`
 
 ```javascript
-const billers = await paymish.utility.fetchBillersByGroupId(5, {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+const billerGroups = await paymish.utility.fetchBillerGroups(undefined, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
-#### `fetchPackagesByBillerId(billerId, [options])`
+#### `fetchBillersByGroupId(groupId, options?)`
 
-Fetches packages by biller ID.
+Retrieves billers belonging to a specific biller group ID.
 
-- `billerId (number|string, Required)` — The ID of the biller.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/payment-service/external/v1/utility/billers/group/{groupId}`
+- `groupId: number | string` **(Required)** — Biller group identifier.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<BillerRecord[]>>`
 
 ```javascript
-const packages = await paymish.utility.fetchPackagesByBillerId(101, {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+const billers = await paymish.utility.fetchBillersByGroupId(3, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
-#### `customerLookup(payload, [options])`
+#### `fetchPackagesByBillerId(billerId, options?)`
 
-Performs a customer lookup for utilities.
+Retrieves utility packages or bundles available for a specific biller ID.
 
-- `payload (Object, Required)`
-  - `customerId (string, Optional)` — Customer ID.
-  - `billerId (number, Optional)` — Biller ID.
-  - `productName (string, Optional)` — Product name.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/payment-service/external/v1/utility/packages/biller/{billerId}`
+- `billerId: number | string` **(Required)** — Biller identifier.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<UtilityPackageRecord[]>>`
 
 ```javascript
-const customer = await paymish.utility.customerLookup(
-  {
-    customerId: "0101160313181",
-    billerId: 1,
-    productName: "PREPAID",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+const packages = await paymish.utility.fetchPackagesByBillerId(14, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `processPayment(payload, [options])`
+#### `customerLookup(payload?, options?)`
 
-Processes a utility payment.
+Validates a customer identifier (such as a meter number or smartcard ID) for a utility biller or product.
 
-- `payload (Object, Required)`
-  - `paymentReference (string, Optional)` — Payment reference.
-  - `customerId (string, Optional)` — Customer ID.
-  - `packageSlug (string, Optional)` — Package slug.
-  - `channel (string, Optional)` — Payment channel (e.g., `WEB`).
-  - `amount (number, Optional)` — Payment amount.
-  - `customerName (string, Optional)` — Customer name.
-  - `phoneNumber (string, Optional)` — Customer phone number.
-  - `email (string, Optional)` — Customer email address.
-  - `accountNumber (string, Optional)` — Account number.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/payment-service/external/v1/utility/transactions/customer-lookup`
+- `payload?: UtilityCustomerLookupPayload` **(Optional)**
+  - `customerId?: string` — Customer meter, account, or smartcard number.
+  - `billerId?: number | string` — Biller identifier.
+  - `productName?: string` — Utility product name.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<UtilityCustomerLookupResult>>`
 
 ```javascript
-const payment = await paymish.utility.processPayment(
-  {
-    paymentReference: "5352405452351",
-    customerId: "0101160313181",
-    packageSlug: "MTN_NIGERIA",
-    channel: "WEB",
-    amount: 6800.5,
-    customerName: "Tester Example",
-    phoneNumber: "23480812345",
-    email: "tester.example@sample.com",
-    accountNumber: "0012345678",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { UtilityCustomerLookupPayload } from "paymish-typescript-sdk";
+
+const lookupPayload: UtilityCustomerLookupPayload = {
+  customerId: "04123456789",
+  billerId: 14,
+  productName: "Prepaid Electricity",
+};
+
+const customerInfo = await paymish.utility.customerLookup(lookupPayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `paymentLookup(params, [options])`
+#### `processPayment(payload?, options?)`
 
-Performs a payment lookup for utilities.
+Processes a utility bill or bundle payment.
 
-- `params (Object, Required)`
-  - `paymentReference (string, Required)` — Payment reference.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/payment-service/external/v1/utility/transactions/process-payment`
+- `payload?: ProcessUtilityPaymentPayload` **(Optional)**
+  - `paymentReference?: string` — Unique payment reference.
+  - `customerId?: string` — Customer identifier (e.g., meter or phone number).
+  - `packageSlug?: string` — Target package slug.
+  - `channel?: string` — Payment channel (e.g., `"WEB"`).
+  - `amount?: number` — Payment amount.
+  - `customerName?: string` — Customer name.
+  - `phoneNumber?: string` — Customer phone number.
+  - `email?: string` — Customer email address.
+  - `accountNumber?: string` — Account number.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<UtilityPaymentRecord>>`
 
 ```javascript
-const lookup = await paymish.utility.paymentLookup(
-  { paymentReference: "5352405452351" },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+import type { ProcessUtilityPaymentPayload } from "paymish-typescript-sdk";
+
+const paymentPayload: ProcessUtilityPaymentPayload = {
+  paymentReference: "UTL_PAY_20261207_01",
+  customerId: "04123456789",
+  packageSlug: "ikedc-prepaid-1000",
+  channel: "WEB",
+  amount: 1000,
+  customerName: "Adaeze Nwosu",
+  phoneNumber: "08012345678",
+  email: "adaeze@example.com",
+};
+
+const payment = await paymish.utility.processPayment(paymentPayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `paymentLookup(params, options?)`
+
+Checks the status and details of a utility payment using its `paymentReference`.
+
+- **Endpoint:** `GET /api/payment-service/external/v1/utility/transactions/payment-lookup`
+- `params: UtilityPaymentLookupParams` **(Required)**
+  - `paymentReference: string` — Payment reference to look up.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<UtilityPaymentRecord>>`
+
+```javascript
+const status = await paymish.utility.paymentLookup(
+  { paymentReference: "UTL_PAY_20261207_01" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
