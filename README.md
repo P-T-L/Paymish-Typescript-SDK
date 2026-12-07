@@ -2783,78 +2783,87 @@ const scheduled = await paymish.transaction.getScheduledTransactions(
 
 ### Transactions Resource (`paymish.transactions`)
 
-#### `verifyTransaction(reference, [options])`
+#### `verifyTransaction(reference, options?)`
 
-Verifies a transaction by its reference.
+Verifies a transaction using its unique reference string.
 
-- `reference (string, Required)` — The transaction reference used to initiate the transaction.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/verify/{reference}`
+- `reference: string` **(Required)** — Non-empty transaction reference string.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
 ```javascript
-const verification = await paymish.transactions.verifyTransaction(
-  "TXN_waTjNBitbamwNnLuavU1xd",
-  {
-    headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
-  },
+const verified = await paymish.transactions.verifyTransaction("TX_REF_9001", {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `getTransactionStatistics(params?, options?)`
+
+Retrieves aggregate transaction statistics with optional query filters.
+
+- **Endpoint:** `GET /api/transaction-service/external/v1/listStatistics`
+- `params?: TransactionQueryParams` **(Optional)** — Optional query parameters (such as `businessId`, `from`, `to`, or `status`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionStatistics>>`
+
+```javascript
+import type { TransactionQueryParams } from "paymish-typescript-sdk";
+
+const params: TransactionQueryParams = {
+  businessId: 10,
+  from: "2026-11-01",
+  to: "2026-12-07",
+};
+
+const stats = await paymish.transactions.getTransactionStatistics(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `exportTransactionsCsv(params?, options?)`
+
+Exports transaction records as CSV data with optional query filters.
+
+- **Endpoint:** `GET /api/transaction-service/external/v1/csv-list`
+- `params?: TransactionQueryParams` **(Optional)** — Optional query parameters (such as `businessId`, `from`, `to`, or `status`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<string | Record<string, unknown>>>`
+
+```javascript
+const csvExport = await paymish.transactions.exportTransactionsCsv(
+  { businessId: 10, status: "completed" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `getTransactionStatistics([params], [options])`
+#### `listPayPlusBanks(params?, options?)`
 
-Retrieves transaction statistics.
+Retrieves the list of banks supported on PayPlus.
 
-- `params (Object, Optional)` — Optional query parameters.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/bank-list-payplus`
+- `params?: TransactionQueryParams` **(Optional)** — Optional query parameters.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<PayPlusBankItem[]>>`
 
 ```javascript
-const statistics = await paymish.transactions.getTransactionStatistics(
-  {},
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+const payPlusBanks = await paymish.transactions.listPayPlusBanks(undefined, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `exportTransactionsCsv([params], [options])`
+#### `fetchTransaction(id, options?)`
 
-Exports transactions as a CSV list.
+Fetches a single transaction record by its ID.
 
-- `params (Object, Optional)`
-  - `businessId (integer, Optional)` — Business ID.
-  - `status (string, Optional)` — Filter transactions by status.
-  - `from (string, Optional)` — From date.
-  - `to (string, Optional)` — To date.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/fetch/{id}`
+- `id: number | string` **(Required)** — Transaction identifier.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
 ```javascript
-const exportResult = await paymish.transactions.exportTransactionsCsv(
-  { businessId: 18, status: "success" },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `listPayPlusBanks([params], [options])`
-
-Lists PayPlus banks.
-
-- `params (Object, Optional)` — Optional query parameters.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const banks = await paymish.transactions.listPayPlusBanks(
-  {},
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `fetchTransaction(id, [options])`
-
-Fetches a transaction by its ID.
-
-- `id (integer|string, Required)` — An ID for the transaction to fetch.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const transaction = await paymish.transactions.fetchTransaction(42, {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+const transaction = await paymish.transactions.fetchTransaction(504, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
