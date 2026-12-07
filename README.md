@@ -33,7 +33,7 @@ npm install paymish-typescript-sdk
 
 ## Quick Start
 
-```javascript
+```ts
 import Paymish, { PaymishError } from "paymish-typescript-sdk";
 
 const paymish = new Paymish({
@@ -79,7 +79,7 @@ void main();
 
 Pass an optional `HttpClientOptions` object when instantiating `Paymish` to customize HTTP execution behavior:
 
-```javascript
+```ts
 import Paymish, { type HttpClientOptions } from "paymish-typescript-sdk";
 
 const options: HttpClientOptions = {
@@ -118,7 +118,7 @@ Generates an authentication token using public and secret keys.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<GenerateTokenData>>`
 
-```javascript
+```ts
 import type { AuthCredentials } from "paymish-typescript-sdk";
 
 const credentials: AuthCredentials = {
@@ -142,7 +142,7 @@ Retrieves the list of banks supported by Paymish.
 - `options?: RequestOptions` **(Optional)** — Custom headers (such as `Authorization`), `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BankItem[]>>`
 
-```javascript
+```ts
 const banks = await paymish.banks.list({
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -159,7 +159,7 @@ Confirms that an account number exists at a bank and returns the resolved accoun
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ResolvedAccountData>>`
 
-```javascript
+```ts
 import type { ResolveAccountParams } from "paymish-typescript-sdk";
 
 const params: ResolveAccountParams = {
@@ -183,7 +183,7 @@ Changes the mode (live or not live) of the business.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BusinessProfile>>`
 
-```javascript
+```ts
 await paymish.business.changeMode(
   { isLive: false },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -198,7 +198,7 @@ Retrieves full details for the authenticated business profile.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BusinessProfile>>`
 
-```javascript
+```ts
 await paymish.business.getDetails({
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -217,7 +217,7 @@ Adds a new business profile.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BusinessProfile>>`
 
-```javascript
+```ts
 import type { CreateBusinessPayload } from "paymish-typescript-sdk";
 
 const payload: CreateBusinessPayload = {
@@ -240,7 +240,7 @@ Retrieves the list of businesses associated with the account.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BusinessProfile[]>>`
 
-```javascript
+```ts
 const businesses = await paymish.business.listBusinesses({
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -264,7 +264,7 @@ Creates a new customer record.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<CustomerRecord>>`
 
-```javascript
+```ts
 import type { CreateCustomerPayload } from "paymish-typescript-sdk";
 
 const payload: CreateCustomerPayload = {
@@ -296,7 +296,7 @@ Updates an existing customer record.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<CustomerRecord>>`
 
-```javascript
+```ts
 import type { UpdateCustomerPayload } from "paymish-typescript-sdk";
 
 const updatePayload: UpdateCustomerPayload = {
@@ -318,7 +318,7 @@ Retrieves a paginated list of customers (defaults to `page: 1` and `limit: 10`).
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<CustomerRecord[]>>`
 
-```javascript
+```ts
 const customers = await paymish.customer.listCustomers(
   { page: 1, limit: 15, search: "Ada" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -336,7 +336,7 @@ Blacklists or whitelists a customer.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<CustomerRecord>>`
 
-```javascript
+```ts
 await paymish.customer.blacklistCustomer(
   {
     customerReference: "CUST_12345",
@@ -355,7 +355,7 @@ Retrieves customer details by integer ID (or an object containing `customerId`, 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<CustomerRecord>>`
 
-```javascript
+```ts
 const customer = await paymish.customer.getCustomerById(101, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -372,7 +372,7 @@ Retrieves a paginated list of transaction customers.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionCustomerRecord[]>>`
 
-```javascript
+```ts
 const customers = await paymish.transactionCustomer.listCustomers(
   { page: 1, limit: 10, search: "Ada" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -388,7 +388,7 @@ Creates a new customer record in the transaction service.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionCustomerRecord>>`
 
-```javascript
+```ts
 import type { CreateTransactionCustomerPayload } from "paymish-typescript-sdk";
 
 const payload: CreateTransactionCustomerPayload = {
@@ -412,7 +412,7 @@ Retrieves transaction customer details by ID or an object containing `id` or `cu
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionCustomerRecord>>`
 
-```javascript
+```ts
 const customer = await paymish.transactionCustomer.getCustomerById("cust_123", {
   headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
@@ -428,18 +428,16 @@ Updates an existing transaction customer by ID or an object containing `id` or `
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionCustomerRecord>>`
 
-```javascript
+```ts
 import type { UpdateTransactionCustomerPayload } from "paymish-typescript-sdk";
 
 const updatePayload: UpdateTransactionCustomerPayload = {
   phoneNumber: "08098765432",
 };
 
-const updated = await paymish.transactionCustomer.updateCustomer(
-  "cust_123",
-  updatePayload,
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
-);
+const updated = await paymish.transactionCustomer.updateCustomer("cust_123", updatePayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
 ### DedicatedVirtualAccount Resource (`paymish.dedicatedVirtualAccount`)
@@ -454,7 +452,7 @@ Creates a new dedicated virtual account.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DedicatedVirtualAccountRecord>>`
 
-```javascript
+```ts
 import type { CreateDedicatedAccountPayload } from "paymish-typescript-sdk";
 
 const payload: CreateDedicatedAccountPayload = {
@@ -476,7 +474,7 @@ Retrieves a paginated list of dedicated virtual accounts (defaults to `page: 1` 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DedicatedVirtualAccountRecord[]>>`
 
-```javascript
+```ts
 const accounts = await paymish.dedicatedVirtualAccount.listAccounts(
   { page: 1, limit: 10 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -492,7 +490,7 @@ Retrieves a dedicated virtual account by customer ID or an object containing `cu
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DedicatedVirtualAccountRecord>>`
 
-```javascript
+```ts
 const account = await paymish.dedicatedVirtualAccount.getAccountByCustomerId(42, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -508,18 +506,16 @@ Updates a dedicated virtual account by customer ID or an object containing `cust
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DedicatedVirtualAccountRecord>>`
 
-```javascript
+```ts
 import type { UpdateDedicatedAccountPayload } from "paymish-typescript-sdk";
 
 const updatePayload: UpdateDedicatedAccountPayload = {
   active: false,
 };
 
-const updated = await paymish.dedicatedVirtualAccount.updateAccountByCustomerId(
-  42,
-  updatePayload,
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
-);
+const updated = await paymish.dedicatedVirtualAccount.updateAccountByCustomerId(42, updatePayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
 #### `requeryAccount(params, options?)`
@@ -534,7 +530,7 @@ Requeries the status of a dedicated virtual account.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DedicatedVirtualAccountRecord>>`
 
-```javascript
+```ts
 import type { RequeryDedicatedAccountParams } from "paymish-typescript-sdk";
 
 const params: RequeryDedicatedAccountParams = {
@@ -561,7 +557,7 @@ Assigns a dedicated virtual account.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DedicatedVirtualAccountRecord>>`
 
-```javascript
+```ts
 import type { AssignDedicatedAccountPayload } from "paymish-typescript-sdk";
 
 const assignPayload: AssignDedicatedAccountPayload = {
@@ -591,7 +587,7 @@ Creates a dispute by uploading evidence or submitting dispute details (automatic
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DisputeRecord>>`
 
-```javascript
+```ts
 import type { CreateDisputeObjectPayload } from "paymish-typescript-sdk";
 
 const payload: CreateDisputeObjectPayload = {
@@ -614,7 +610,7 @@ Retrieves a paginated list of disputes (defaults to `limit: 10` and `page: 1`).
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DisputeRecord[]>>`
 
-```javascript
+```ts
 const disputes = await paymish.dispute.listDisputes(
   { page: 1, limit: 10, search: "TXN_REF_12345" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -630,7 +626,7 @@ Retrieves dispute details by transaction reference string or an object containin
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DisputeRecord>>`
 
-```javascript
+```ts
 const dispute = await paymish.dispute.getDisputeDetails("TXN_REF_12345", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -648,7 +644,7 @@ Updates an existing dispute record.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DisputeRecord>>`
 
-```javascript
+```ts
 import type { UpdateDisputePayload } from "paymish-typescript-sdk";
 
 const updatePayload: UpdateDisputePayload = {
@@ -672,7 +668,7 @@ Retrieves the list of transaction-level disputes.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionDisputeRecord[]>>`
 
-```javascript
+```ts
 const disputes = await paymish.transactionDisputes.listDisputes({
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -687,7 +683,7 @@ Creates a new transaction-level dispute.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionDisputeRecord>>`
 
-```javascript
+```ts
 import type { CreateTransactionDisputePayload } from "paymish-typescript-sdk";
 
 const payload: CreateTransactionDisputePayload = {
@@ -709,7 +705,7 @@ Retrieves a transaction-level dispute by its ID or an object containing `dispute
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionDisputeRecord>>`
 
-```javascript
+```ts
 const dispute = await paymish.transactionDisputes.getDisputeById(101, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -725,7 +721,7 @@ Updates an existing transaction-level dispute by its ID or an object containing 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionDisputeRecord>>`
 
-```javascript
+```ts
 import type { UpdateTransactionDisputePayload } from "paymish-typescript-sdk";
 
 const updatePayload: UpdateTransactionDisputePayload = {
@@ -733,11 +729,9 @@ const updatePayload: UpdateTransactionDisputePayload = {
   reason: "Refund issued to customer",
 };
 
-const updated = await paymish.transactionDisputes.updateDispute(
-  101,
-  updatePayload,
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
-);
+const updated = await paymish.transactionDisputes.updateDispute(101, updatePayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
 ### InitializeCheckout Resource (`paymish.initializeCheckout`)
@@ -753,7 +747,7 @@ Initializes a payment transaction.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<InitializedCheckoutData>>`
 
-```javascript
+```ts
 import type { InitializeTransactionPayload } from "paymish-typescript-sdk";
 
 const payload: InitializeTransactionPayload = {
@@ -778,7 +772,7 @@ Initializes a transaction with a Dynamic Virtual Account (DVA).
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<InitializedCheckoutData>>`
 
-```javascript
+```ts
 import type { InitializeDvaPayload } from "paymish-typescript-sdk";
 
 const dvaPayload: InitializeDvaPayload = {
@@ -807,7 +801,7 @@ Creates a new invoice.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<InvoiceRecord>>`
 
-```javascript
+```ts
 import type { CreateInvoicePayload } from "paymish-typescript-sdk";
 
 const payload: CreateInvoicePayload = {
@@ -831,7 +825,7 @@ Retrieves a paginated list of invoices with optional filters.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<InvoiceRecord[]>>`
 
-```javascript
+```ts
 const invoices = await paymish.invoices.listInvoices(
   { status: "paid", page: 1, limit: 10 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -847,7 +841,7 @@ Retrieves a single invoice by its ID or an object containing invoiceId or id.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<InvoiceRecord>>`
 
-```javascript
+```ts
 const invoice = await paymish.invoices.getInvoiceById(75, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -865,7 +859,7 @@ Checks if a custom payment page slug/link already exists.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<Record<string, unknown>>>`
 
-```javascript
+```ts
 import type { CheckCustomLinkExistsPayload } from "paymish-typescript-sdk";
 
 const payload: CheckCustomLinkExistsPayload = {
@@ -888,7 +882,7 @@ Creates a new payment page from a `FormData` instance or plain object (automatic
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 import type { CreatePaymentPageObjectPayload } from "paymish-typescript-sdk";
 
 const payload: CreatePaymentPageObjectPayload = {
@@ -911,7 +905,7 @@ Retrieves a paginated list of payment pages with optional `filter` and `sort` pa
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord[]>>`
 
-```javascript
+```ts
 const pages = await paymish.paymentPages.getPaymentPages(
   { status: "Published", page: 1, limit: 10, sort: "DESC" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -927,7 +921,7 @@ Retrieves details for a specific payment page by ID or an object containing `pag
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 const pageDetails = await paymish.paymentPages.getPageDetails(
   { pageId: 15 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -946,7 +940,7 @@ Updates an existing payment page using a `FormData` instance or plain object con
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 import type { UpdatePaymentPageObjectPayload } from "paymish-typescript-sdk";
 
 const updatePayload: UpdatePaymentPageObjectPayload = {
@@ -970,7 +964,7 @@ Updates the publication status of a payment page.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 await paymish.paymentPages.updatePageStatus(
   { pageId: 15, status: "Published" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -988,7 +982,7 @@ Marks a payment page as deleted or updates its deletion flag.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 await paymish.paymentPages.deletePage(
   { pageId: 15, isDeleted: true },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1004,7 +998,7 @@ Retrieves products associated with a payment page, with optional product search 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord[]>>`
 
-```javascript
+```ts
 const products = await paymish.paymentPages.getAssociatedProducts(
   { pageId: 15, searchProduct: "Ticket" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1022,7 +1016,7 @@ Associates one or more products with a payment page (normalizes `productIds` arr
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 import type { AddProductToPaymentPagePayload } from "paymish-typescript-sdk";
 
 const productPayload: AddProductToPaymentPagePayload = {
@@ -1044,7 +1038,7 @@ Removes a product association from a payment page.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 const deletedProduct = await paymish.paymentPages.deleteProductFromPaymentPage(
   { paymentPageProductId: 501 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1065,7 +1059,7 @@ Initiates a dynamic virtual account for a payment page checkout session.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 import type { InitiateCheckoutDvaPayload } from "paymish-typescript-sdk";
 
 const dvaPayload: InitiateCheckoutDvaPayload = {
@@ -1088,7 +1082,7 @@ Retrieves a list of payment pages via the transaction service.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord[]>>`
 
-```javascript
+```ts
 const txPages = await paymish.paymentPages.listPaymentPages({
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1103,7 +1097,7 @@ Creates a payment page via the transaction service.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
-```javascript
+```ts
 const createdTxPage = await paymish.paymentPages.createPaymentPageTransactionService(
   { name: "Quick Checkout Page" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1128,7 +1122,7 @@ Creates a new recurring payment plan.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PlanRecord>>`
 
-```javascript
+```ts
 import type { CreatePlanPayload } from "paymish-typescript-sdk";
 
 const payload: CreatePlanPayload = {
@@ -1155,7 +1149,7 @@ Retrieves a paginated list of payment plans with optional filter parameters.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PlanRecord[]>>`
 
-```javascript
+```ts
 const plans = await paymish.plans.getPlans(
   { status: "Active", interval: "Monthly", page: 1, limit: 10 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1171,7 +1165,7 @@ Retrieves detailed information for a specific plan by ID or an object containing
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PlanRecord>>`
 
-```javascript
+```ts
 const plan = await paymish.plans.getPlanDetails(25, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1192,7 +1186,7 @@ Updates details for an existing plan.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PlanRecord>>`
 
-```javascript
+```ts
 import type { UpdatePlanDetailsPayload } from "paymish-typescript-sdk";
 
 const updatePayload: UpdatePlanDetailsPayload = {
@@ -1220,7 +1214,7 @@ Deletes or updates the status of an existing payment plan.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PlanRecord>>`
 
-```javascript
+```ts
 import type { DeletePlanPayload } from "paymish-typescript-sdk";
 
 const deletePayload: DeletePlanPayload = {
@@ -1242,7 +1236,7 @@ Retrieves a list of payment plans via the transaction service.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PlanRecord[]>>`
 
-```javascript
+```ts
 const txPlans = await paymish.plans.listPlansTransactionService(
   { page: 1, limit: 10 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1258,7 +1252,7 @@ Creates a new payment plan via the transaction service.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PlanRecord>>`
 
-```javascript
+```ts
 const createdTxPlan = await paymish.plans.createPlanTransactionService(
   { name: "Starter Plan" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1283,7 +1277,7 @@ Creates a new product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductRecord>>`
 
-```javascript
+```ts
 import type { CreateProductPayload } from "paymish-typescript-sdk";
 
 const payload: CreateProductPayload = {
@@ -1310,7 +1304,7 @@ Retrieves a paginated list of products with optional filter and pagination param
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductRecord[]>>`
 
-```javascript
+```ts
 const products = await paymish.products.getProducts(
   { status: true, quantityType: "Limited", limit: 10, page: 1 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1326,7 +1320,7 @@ Retrieves detailed information for a specific product by ID or an object contain
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductRecord>>`
 
-```javascript
+```ts
 const product = await paymish.products.getProductDetails("PROD_001", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1359,7 +1353,7 @@ Updates detailed configuration, inventory, checkout, and notification settings f
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductRecord>>`
 
-```javascript
+```ts
 import type { UpdateProductDetailsPayload } from "paymish-typescript-sdk";
 
 const updatePayload: UpdateProductDetailsPayload = {
@@ -1399,7 +1393,7 @@ Deletes or updates the status of an existing product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductRecord>>`
 
-```javascript
+```ts
 import type { ProductStatusActionPayload } from "paymish-typescript-sdk";
 
 const deletePayload: ProductStatusActionPayload = {
@@ -1423,7 +1417,7 @@ Archives or unarchives an existing product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductRecord>>`
 
-```javascript
+```ts
 await paymish.products.archiveProduct(
   { productId: "PROD_001", status: true },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1441,7 +1435,7 @@ Uploads a media file for a product using `multipart/form-data` (accepts a `FormD
 - `options?: RequestOptions` **(Optional)** — Custom headers, idempotencyKey, or customTimeout.
 - **Returns:** `Promise<ApiResponse<ProductMediaRecord>>`
 
-```javascript
+```ts
 const formData = new FormData();
 formData.append("productId", "PROD_001");
 formData.append("media", new Blob(["image-bytes"], { type: "image/png" }), "keyboard.png");
@@ -1460,7 +1454,7 @@ Retrieves media items associated with a specific product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductMediaRecord[]>>`
 
-```javascript
+```ts
 const mediaList = await paymish.products.getProductMedia("PROD_001", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1477,7 +1471,7 @@ Deletes or updates the status of an existing product media item.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductMediaRecord>>`
 
-```javascript
+```ts
 await paymish.products.deleteProductMedia(
   { mediaId: "MED_101", status: false },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1493,7 +1487,7 @@ Retrieves inventory details for a specific product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductInventoryRecord>>`
 
-```javascript
+```ts
 const inventory = await paymish.products.getProductInventoryDetails("PROD_001", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1510,7 +1504,7 @@ Uploads a digital download file for a product using `multipart/form-data` (accep
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductMediaRecord>>`
 
-```javascript
+```ts
 const downloadForm = new FormData();
 downloadForm.append("productId", "PROD_002");
 downloadForm.append("media", new Blob(["ebook-content"], { type: "application/pdf" }), "guide.pdf");
@@ -1529,7 +1523,7 @@ Retrieves digital download files associated with a specific product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductMediaRecord[]>>`
 
-```javascript
+```ts
 const files = await paymish.products.getDigitalDownloadFiles("PROD_002", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1547,7 +1541,7 @@ Renames an existing digital download file associated with a product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductMediaRecord>>`
 
-```javascript
+```ts
 await paymish.products.renameDigitalDownloadFiles(
   {
     productId: "PROD_002",
@@ -1570,7 +1564,7 @@ Deletes or updates the status of an existing digital download file.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductMediaRecord>>`
 
-```javascript
+```ts
 await paymish.products.deleteDigitalDownloadFiles(
   {
     productId: "PROD_002",
@@ -1593,7 +1587,7 @@ Configures download link expiration settings for a product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ProductRecord>>`
 
-```javascript
+```ts
 await paymish.products.setDownloadLinkExpiry(
   {
     productId: "PROD_002",
@@ -1616,7 +1610,7 @@ Adds a location-based delivery fee to a product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DeliveryFeeRecord>>`
 
-```javascript
+```ts
 await paymish.products.addDeliveryFees(
   {
     productId: "PROD_001",
@@ -1636,7 +1630,7 @@ Retrieves delivery fees for a specific product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DeliveryFeeRecord[]>>`
 
-```javascript
+```ts
 const fees = await paymish.products.getDeliveryFees("PROD_001", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1655,7 +1649,7 @@ Updates an existing delivery fee record for a product.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DeliveryFeeRecord>>`
 
-```javascript
+```ts
 await paymish.products.updateDeliveryFees(
   {
     productId: "143",
@@ -1679,7 +1673,7 @@ Deletes or updates the status of an existing delivery fee record.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DeliveryFeeRecord>>`
 
-```javascript
+```ts
 await paymish.products.deleteDeliveryFees(
   {
     productId: "PROD_001",
@@ -1699,7 +1693,7 @@ Checks whether a product slug already exists.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<Record<string, unknown>>>`
 
-```javascript
+```ts
 const slugResult = await paymish.products.slugExist("wireless-mechanical-keyboard", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1725,7 +1719,7 @@ Creates a new discount code.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DiscountCodeRecord>>`
 
-```javascript
+```ts
 import type { AddDiscountCodePayload } from "paymish-typescript-sdk";
 
 const discountPayload: AddDiscountCodePayload = {
@@ -1750,7 +1744,7 @@ Retrieves discount codes filtered by optional query parameters (`productId`, `co
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DiscountCodeRecord[]>>`
 
-```javascript
+```ts
 const codes = await paymish.products.getDiscountCodes(
   { productId: "PROD_001", code: "SAVE10" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1766,7 +1760,7 @@ Updates details for an existing discount code.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DiscountCodeRecord>>`
 
-```javascript
+```ts
 await paymish.products.updateDiscountCodeDetails(
   { discountCodeId: "DISC_01", value: 15 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -1784,7 +1778,7 @@ Verifies a discount code, with an optional `productId` query parameter.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DiscountCodeRecord>>`
 
-```javascript
+```ts
 const verification = await paymish.products.verifyDiscountCode(
   {
     productId: "123",
@@ -1810,7 +1804,7 @@ Retrieves a paginated list of transfer recipients for a business.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<RecipientRecord[]>>`
 
-```javascript
+```ts
 import type { GetRecipientListParams } from "paymish-typescript-sdk";
 
 const params: GetRecipientListParams = {
@@ -1835,7 +1829,7 @@ Retrieves details for a specific transfer recipient by recipient code string or 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<RecipientRecord>>`
 
-```javascript
+```ts
 const recipient = await paymish.recipients.getRecipientDetails("RCP_12345", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1850,7 +1844,7 @@ Deletes a transfer recipient by recipient ID or an object containing `recipientI
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<RecipientRecord>>`
 
-```javascript
+```ts
 await paymish.recipients.deleteRecipient("RCP_ID_99", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -1867,7 +1861,7 @@ Blacklists or unblacklists a transfer recipient.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<RecipientRecord>>`
 
-```javascript
+```ts
 import type { BlacklistRecipientPayload } from "paymish-typescript-sdk";
 
 const blacklistPayload: BlacklistRecipientPayload = {
@@ -1896,7 +1890,7 @@ Retrieves a paginated list of settlements with optional status, date range, and 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SettlementRecord[]>>`
 
-```javascript
+```ts
 import type { ListSettlementsParams } from "paymish-typescript-sdk";
 
 const params: ListSettlementsParams = {
@@ -1924,7 +1918,7 @@ Retrieves transactions associated with a specific settlement reference, with opt
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SettlementTransactionRecord[]>>`
 
-```javascript
+```ts
 const txList = await paymish.settlements.listSettlementTransactions(
   "PAY_987654321",
   { page: 1, limit: 15 },
@@ -1957,7 +1951,7 @@ Creates a new split page configuration.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SplitPageRecord[]>>`
 
-```javascript
+```ts
 import type { CreateSplitPagePayload } from "paymish-typescript-sdk";
 
 const payload: CreateSplitPagePayload = {
@@ -1991,7 +1985,7 @@ Retrieves a paginated list of all split pages with required pagination and sort 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SplitPageRecord[]>>`
 
-```javascript
+```ts
 import type { GetAllSplitPagesParams } from "paymish-typescript-sdk";
 
 const params: GetAllSplitPagesParams = {
@@ -2015,7 +2009,7 @@ Retrieves a split page by its ID or an object containing `id`.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
-```javascript
+```ts
 const page = await paymish.splitPages.getSplitPageById(42, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2031,7 +2025,7 @@ Updates an existing split page by ID (accepts (`id`, `payload`, `options`) or a 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
-```javascript
+```ts
 const updated = await paymish.splitPages.updateSplitPage(
   42,
   { name: "Updated Tuition Split Page", active: true },
@@ -2048,7 +2042,7 @@ Deletes a split page by ID or an object containing `id`.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
-```javascript
+```ts
 await paymish.splitPages.deleteSplitPage(42, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2066,7 +2060,7 @@ Adds a subaccount to an existing split page.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
-```javascript
+```ts
 await paymish.splitPages.addSubaccountToSplitPage(
   42,
   { share: 15, sub_account_id: "ACCT_SUB_02" },
@@ -2086,7 +2080,7 @@ Updates an existing subaccount configuration on a split page.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
-```javascript
+```ts
 await paymish.splitPages.updateSubaccountInSplitPage(
   42,
   { share: 25, sub_account_id: "ACCT_SUB_02" },
@@ -2103,7 +2097,7 @@ Deletes or removes a subaccount from a split page.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SplitPageRecord>>`
 
-```javascript
+```ts
 await paymish.splitPages.deleteSubaccountFromSplitPage(42, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2126,7 +2120,7 @@ Creates a new subaccount for split settlements.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubaccountRecord>>`
 
-```javascript
+```ts
 import type { CreateSubaccountPayload } from "paymish-typescript-sdk";
 
 const payload: CreateSubaccountPayload = {
@@ -2157,7 +2151,7 @@ Retrieves a paginated list of all subaccounts with required pagination and sort 
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubaccountRecord[]>>`
 
-```javascript
+```ts
 import type { GetAllSubaccountsParams } from "paymish-typescript-sdk";
 
 const params: GetAllSubaccountsParams = {
@@ -2182,7 +2176,7 @@ Retrieves a subaccount by its its ID or an object containing `id`.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubaccountRecord>>`
 
-```javascript
+```ts
 const subaccount = await paymish.subaccounts.getSubaccountById(88, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2198,7 +2192,7 @@ Updates an existing subaccount by ID (accepts `(id, payload, options)` or a sing
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubaccountRecord>>`
 
-```javascript
+```ts
 const updated = await paymish.subaccounts.updateSubaccount(
   88,
   { percentage_charge: 20, active: true },
@@ -2215,7 +2209,7 @@ Deletes a subaccount by its ID or an object containing `id`.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubaccountRecord>>`
 
-```javascript
+```ts
 await paymish.subaccounts.deleteSubaccount(88, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2241,7 +2235,7 @@ Retrieves a paginated list of subscriptions with optional filter, date-window, a
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubscriptionRecord[]>>`
 
-```javascript
+```ts
 import type { GetAllSubscriptionsParams } from "paymish-typescript-sdk";
 
 const params: GetAllSubscriptionsParams = {
@@ -2276,7 +2270,7 @@ Creates a new recurring subscription for a customer and plan.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubscriptionRecord>>`.
 
-```javascript
+```ts
 import type { CreateSubscriptionPayload } from "paymish-typescript-sdk";
 
 const payload: CreateSubscriptionPayload = {
@@ -2306,7 +2300,7 @@ Retrieves a subscription by its ID or an object containing `id`.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubscriptionRecord>>`.
 
-```javascript
+```ts
 const sub = await paymish.subscription.getSubscriptionById(101, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2322,7 +2316,7 @@ Updates an existing subscription by ID (accepts `(id, payload, options)` or a si
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubscriptionRecord>>`.
 
-```javascript
+```ts
 const updated = await paymish.subscription.updateSubscription(
   101,
   { status: "canceled" },
@@ -2339,7 +2333,7 @@ Deletes a subscription by its ID or an object containing `id`.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<SubscriptionRecord>>`.
 
-```javascript
+```ts
 await paymish.subscription.deleteSubscription(101, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2366,7 +2360,7 @@ Retrieves a paginated list of transaction documents with required pagination/bus
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord[]>>`
 
-```javascript
+```ts
 import type { GetTransactionDocumentsParams } from "paymish-typescript-sdk";
 
 const params: GetTransactionDocumentsParams = {
@@ -2404,7 +2398,7 @@ Initiates a card transaction.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
-```javascript
+```ts
 import type { TransactionWithCardPayload } from "paymish-typescript-sdk";
 
 const cardPayload: TransactionWithCardPayload = {
@@ -2444,7 +2438,7 @@ Initiates a transaction using NDD (Direct Debit).
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
-```javascript
+```ts
 import type { TransactionWithNddPayload } from "paymish-typescript-sdk";
 
 const nddPayload: TransactionWithNddPayload = {
@@ -2481,7 +2475,7 @@ Initiates a QR-based payment transaction.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
-```javascript
+```ts
 import type { TransactionWithQrPayload } from "paymish-typescript-sdk";
 
 const qrPayload: TransactionWithQrPayload = {
@@ -2509,7 +2503,7 @@ Retrieves the list of available banks.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BankListItem[]>>`
 
-```javascript
+```ts
 const banks = await paymish.transaction.getBankList(
   { isLive: true },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2540,7 +2534,7 @@ Initiates a bank-based payment transaction.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
-```javascript
+```ts
 import type { TransactionWithBankPayload } from "paymish-typescript-sdk";
 
 const bankPayload: TransactionWithBankPayload = {
@@ -2569,7 +2563,7 @@ Verifies bank account details using the destination institution code and account
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BankVerificationResult>>`
 
-```javascript
+```ts
 const verifiedBank = await paymish.transaction.verifyBankDetails(
   {
     DestinationInstitutionCode: "058",
@@ -2600,7 +2594,7 @@ Initiates a USSD payment transaction.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
-```javascript
+```ts
 const ussdTx = await paymish.transaction.transactionWithUssd(
   {
     businessId: 10,
@@ -2623,7 +2617,7 @@ Verifies the status of a USSD transaction.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
-```javascript
+```ts
 const ussdStatus = await paymish.transaction.verifyUssdTransaction(
   { ussdTransactionId: "USSD_TX_001", isLive: true },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2641,7 +2635,7 @@ Refunds a transaction (full or partial) by transaction reference.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<RefundRecord>>`
 
-```javascript
+```ts
 const refund = await paymish.transaction.refundTransaction(
   { transactionRef: "TX_REF_001", amount: 5000 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2666,7 +2660,7 @@ Retrieves a paginated list of refunds with optional status, amount, refund refer
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<RefundRecord[]>>`
 
-```javascript
+```ts
 const refunds = await paymish.transaction.getRefundList(
   { businessId: 10, limit: 15, page: 1 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2685,7 +2679,7 @@ Retrieves refund details using a business ID and either a transaction `reference
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<RefundRecord>>`
 
-```javascript
+```ts
 const details = await paymish.transaction.getRefundDetails(
   { businessId: 10, reference: "TX_REF_001" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2703,7 +2697,7 @@ Retrieves refund details by business ID and refund reference.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<RefundRecord>>`
 
-```javascript
+```ts
 const refundByRef = await paymish.transaction.getRefundByReference(
   { businessId: 10, reference: "REF_123" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2721,7 +2715,7 @@ Verifies a bank account using a bank code and account number.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<AccountVerificationResult>>`
 
-```javascript
+```ts
 const account = await paymish.transaction.verifyAccount(
   { bankCode: "058", accountNumber: "0123456789" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2738,7 +2732,7 @@ Retrieves debit accounts and their balances.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<DebitAccountRecord[]>>`
 
-```javascript
+```ts
 const debitAccounts = await paymish.transaction.getDebitAccounts(
   { isLive: true },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2756,7 +2750,7 @@ Retrieves scheduled transactions for a given schedule ID.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<ScheduledTransactionRecord[]>>`
 
-```javascript
+```ts
 const scheduled = await paymish.transaction.getScheduledTransactions(
   { scheduleId: "SCH_001", isLive: true },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2774,7 +2768,7 @@ Verifies a transaction using its unique reference string.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
-```javascript
+```ts
 const verified = await paymish.transactions.verifyTransaction("TX_REF_9001", {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2789,7 +2783,7 @@ Retrieves aggregate transaction statistics with optional query filters.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionStatistics>>`
 
-```javascript
+```ts
 import type { TransactionQueryParams } from "paymish-typescript-sdk";
 
 const params: TransactionQueryParams = {
@@ -2812,7 +2806,7 @@ Exports transaction records as CSV data with optional query filters.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<string | Record<string, unknown>>>`
 
-```javascript
+```ts
 const csvExport = await paymish.transactions.exportTransactionsCsv(
   { businessId: 10, status: "completed" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2828,7 +2822,7 @@ Retrieves the list of banks supported on PayPlus.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<PayPlusBankItem[]>>`
 
-```javascript
+```ts
 const payPlusBanks = await paymish.transactions.listPayPlusBanks(undefined, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2843,7 +2837,7 @@ Fetches a single transaction record by its ID.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransactionRecord>>`
 
-```javascript
+```ts
 const transaction = await paymish.transactions.fetchTransaction(504, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2860,7 +2854,7 @@ Retrieves the list of banks available for transfers.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransferBankItem[]>>`
 
-```javascript
+```ts
 const banks = await paymish.transfer.getAllBanks(undefined, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -2883,7 +2877,7 @@ Initiates a single transfer to a recipient bank account.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransferRecord>>`
 
-```javascript
+```ts
 import type { CreateSingleTransferPayload } from "paymish-typescript-sdk";
 
 const payload: CreateSingleTransferPayload = {
@@ -2916,7 +2910,7 @@ Retrieves a paginated list of transfers with required business/pagination parame
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransferRecord[]>>`
 
-```javascript
+```ts
 import type { GetTransferListParams } from "paymish-typescript-sdk";
 
 const params: GetTransferListParams = {
@@ -2941,7 +2935,7 @@ Retrieves the transfer balance for a business.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransferBalanceData>>`
 
-```javascript
+```ts
 const balance = await paymish.transfer.getBalance(
   { businessId: 10 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2958,7 +2952,7 @@ Retrieves details for a specific transfer using its `transferCode`.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransferRecord>>`
 
-```javascript
+```ts
 const details = await paymish.transfer.getTransferDetails(
   { transferCode: "TRF_CODE_001" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -2977,7 +2971,7 @@ Submits a batch of transfers debited from a specified source account.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransferRecord>>`
 
-```javascript
+```ts
 import type { SubmitBulkTransferPayload } from "paymish-typescript-sdk";
 
 const bulkPayload: SubmitBulkTransferPayload = {
@@ -3010,7 +3004,7 @@ Retrieves a list of transfers with optional query parameters.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransferSummaryRecord[]>>`
 
-```javascript
+```ts
 import type { TransfersListParams } from "paymish-typescript-sdk";
 
 const params: TransfersListParams = {
@@ -3034,7 +3028,7 @@ Retrieves a list of transfer recipients with optional query parameters.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<TransferRecipientRecord[]>>`
 
-```javascript
+```ts
 const recipients = await paymish.transfers.listRecipients(
   { businessId: 10, page: 1, limit: 25 },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -3052,7 +3046,7 @@ Retrieves available utility biller groups with optional query parameters.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BillerGroupRecord[]>>`
 
-```javascript
+```ts
 const billerGroups = await paymish.utility.fetchBillerGroups(undefined, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -3067,7 +3061,7 @@ Retrieves billers belonging to a specific biller group ID.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<BillerRecord[]>>`
 
-```javascript
+```ts
 const billers = await paymish.utility.fetchBillersByGroupId(3, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -3082,7 +3076,7 @@ Retrieves utility packages or bundles available for a specific biller ID.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<UtilityPackageRecord[]>>`
 
-```javascript
+```ts
 const packages = await paymish.utility.fetchPackagesByBillerId(14, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -3100,7 +3094,7 @@ Validates a customer identifier (such as a meter number or smartcard ID) for a u
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<UtilityCustomerLookupResult>>`
 
-```javascript
+```ts
 import type { UtilityCustomerLookupPayload } from "paymish-typescript-sdk";
 
 const lookupPayload: UtilityCustomerLookupPayload = {
@@ -3132,7 +3126,7 @@ Processes a utility bill or bundle payment.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<UtilityPaymentRecord>>`
 
-```javascript
+```ts
 import type { ProcessUtilityPaymentPayload } from "paymish-typescript-sdk";
 
 const paymentPayload: ProcessUtilityPaymentPayload = {
@@ -3161,7 +3155,7 @@ Checks the status and details of a utility payment using its `paymentReference`.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<UtilityPaymentRecord>>`
 
-```javascript
+```ts
 const status = await paymish.utility.paymentLookup(
   { paymentReference: "UTL_PAY_20261207_01" },
   { headers: { Authorization: "Bearer YOUR_TOKEN" } }
@@ -3181,7 +3175,7 @@ Retrieves a paginated list of virtual accounts with optional query parameters.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<VirtualAccountRecord[]>>`
 
-```javascript
+```ts
 import type { ListVirtualAccountsParams } from "paymish-typescript-sdk";
 
 const params: ListVirtualAccountsParams = {
@@ -3208,7 +3202,7 @@ Creates a new dedicated virtual account.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<VirtualAccountRecord>>`
 
-```javascript
+```ts
 import type { CreateVirtualAccountPayload } from "paymish-typescript-sdk";
 
 const payload: CreateVirtualAccountPayload = {
@@ -3232,7 +3226,7 @@ Retrieves virtual account details by ID.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<VirtualAccountRecord>>`
 
-```javascript
+```ts
 const account = await paymish.virtualAccounts.getVirtualAccount(19, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
@@ -3251,7 +3245,7 @@ Updates an existing virtual account by ID.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<VirtualAccountRecord>>`
 
-```javascript
+```ts
 const updated = await paymish.virtualAccounts.updateVirtualAccount(
   19,
   { accountName: "Kelechi Obi - Tuition", active: true },
@@ -3265,9 +3259,12 @@ const updated = await paymish.virtualAccounts.updateVirtualAccount(
 
 All API-level failures, non-JSON response errors, and request timeouts throw a `PaymishError`.
 
-```javascript
-const Paymish = require("paymish-node.js-sdk");
-const { PaymishError } = Paymish;
+```ts
+import Paymish, { PaymishError } from "@paymish/typescript-sdk";
+
+const paymish = new Paymish({
+  // client options
+});
 
 try {
   await paymish.business.getDetails();
@@ -3288,7 +3285,7 @@ try {
 
 SDK resource methods accept an optional `options` argument that allows overriding headers or request timeout settings for single calls:
 
-```javascript
+```ts
 await paymish.business.getDetails({
   headers: {
     Authorization: "Bearer YOUR_SECRET_KEY",
