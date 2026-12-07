@@ -3279,6 +3279,7 @@ try {
 }
 ```
 
+_(Note: In `errors.ts`, `requestData ? sanitize(requestData) : null` also turns an empty object `{}` or `0` into `null` if you ever pass a falsy non-null payload. This is worth keeping in mind if you add tests for `PaymishError`.)_
 ---
 
 ## Advanced Per-Request Configuration
