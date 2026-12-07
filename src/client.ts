@@ -157,7 +157,9 @@ export class HttpClient {
       };
 
       if (body !== null && body !== undefined) {
-        config.body = isFormData ? (body as BodyInit) : JSON.stringify(body);
+        config.body = isFormData
+          ? (body as NonNullable<RequestInit["body"]>)
+          : JSON.stringify(body);
       }
 
       try {
