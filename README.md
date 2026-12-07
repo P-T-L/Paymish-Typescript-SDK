@@ -3188,64 +3188,92 @@ const status = await paymish.utility.paymentLookup(
 
 ### Virtual Accounts Resource (`paymish.virtualAccounts`)
 
-#### `listVirtualAccounts([params], [options])`
+#### `listVirtualAccounts(params?, options?)`
 
-Retrieves a list of virtual accounts.
+Retrieves a paginated list of virtual accounts with optional query parameters.
 
-- `params (Object, Optional)` — Optional query parameters (e.g., `page`, `limit`).
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const virtualAccounts = await paymish.virtualAccounts.listVirtualAccounts(
-  { page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `createVirtualAccount(payload, [options])`
-
-Creates a virtual account.
-
-- `payload (Object, Required)` — Virtual account creation payload (e.g., `accountName`, `bvn`, `email`).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/virtual-accounts`
+- `params?: ListVirtualAccountsParams` **(Optional)**
+  - `page?: number` — Page number for pagination.
+  - `limit?: number` — Number of records per page.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<VirtualAccountRecord[]>>`
 
 ```javascript
-const newAccount = await paymish.virtualAccounts.createVirtualAccount(
-  {
-    accountName: "John Doe",
-    bvn: "22222222222",
-    email: "john@example.com",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
+import type { ListVirtualAccountsParams } from "paymish-typescript-sdk";
 
-#### `getVirtualAccount(id, [options])`
+const params: ListVirtualAccountsParams = {
+  page: 1,
+  limit: 20,
+};
 
-Retrieves virtual account details by ID.
-
-- `id (string|number, Required)` — The unique identifier of the virtual account.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const account = await paymish.virtualAccounts.getVirtualAccount("va_123", {
-  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
+const accounts = await paymish.virtualAccounts.listVirtualAccounts(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
 });
 ```
 
-#### `updateVirtualAccount(id, payload, [options])`
+#### `createVirtualAccount(payload?, options?)`
 
-Updates a virtual account by ID.
+Creates a new dedicated virtual account.
 
-- `id (string|number, Required)` — The unique identifier of the virtual account.
-- `payload (Object, Required)` — Update payload (e.g., `accountName`).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/virtual-accounts`
+- `payload?: CreateVirtualAccountPayload` **(Optional)**
+  - `customerId?: string | number` — Customer identifier.
+  - `accountName?: string` — Account holder or label name.
+  - `currency?: string` — Currency code (e.g., `"NGN"`).
+  - `bankCode?: string` — Preferred bank code.
+  - `isLive?: boolean` — Live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<VirtualAccountRecord>>`
 
 ```javascript
-const updatedAccount = await paymish.virtualAccounts.updateVirtualAccount(
-  "va_123",
-  { accountName: "Updated Name" },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+import type { CreateVirtualAccountPayload } from "paymish-typescript-sdk";
+
+const payload: CreateVirtualAccountPayload = {
+  customerId: 72,
+  accountName: "Kelechi Obi",
+  currency: "NGN",
+  isLive: true,
+};
+
+const created = await paymish.virtualAccounts.createVirtualAccount(payload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `getVirtualAccount(id, options?)`
+
+Retrieves virtual account details by ID.
+
+- **Endpoint:** `GET /api/transaction-service/external/v1/virtual-accounts/{id}`
+- `id: string | number` **(Required)** — Virtual account identifier.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<VirtualAccountRecord>>`
+
+```javascript
+const account = await paymish.virtualAccounts.getVirtualAccount(19, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `updateVirtualAccount(id, payload?, options?)`
+
+Updates an existing virtual account by ID.
+
+- **Endpoint:** `PUT /api/transaction-service/external/v1/virtual-accounts/{id}`
+- `id: string | number` **(Required)** — Virtual account identifier.
+- `payload?: UpdateVirtualAccountPayload` **(Optional)**
+  - `accountName?: string` — Updated account name.
+  - `active?: boolean` — Active status flag.
+  - `isLive?: boolean` — Live environment flag.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<VirtualAccountRecord>>`
+
+```javascript
+const updated = await paymish.virtualAccounts.updateVirtualAccount(
+  19,
+  { accountName: "Kelechi Obi - Tuition", active: true },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
