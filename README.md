@@ -2869,133 +2869,152 @@ const transaction = await paymish.transactions.fetchTransaction(504, {
 
 ### Transfer Resource (`paymish.transfer`)
 
-#### `getAllBanks(params, [options])`
+#### `getAllBanks(params?, options?)`
 
-Retrieves the list of banks for transfers.
+Retrieves the list of banks available for transfers.
 
-- `params (Object, Optional)` — Optional query parameters.
-- `options (Object, Optional)` — Custom per-request options.
-
-```javascript
-const banks = await paymish.transfer.getAllBanks(
-  {},
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
-```
-
-#### `createSingleTransfer(payload, [options])`
-
-Initiates a single transfer to a user.
-
-- `payload (Object, Required)`
-  - `amount (number, Required)` — Amount to be transferred, in the smallest currency unit (e.g., cents).
-  - `bankCode (string, Required)` — Code of the bank where the recipient's account is held.
-  - `bankName (string, Optional)` — Name of the bank where the recipient's account is held.
-  - `accountNumber (string, Required)` — Recipient's bank account number.
-  - `accountName (string, Required)` — Name associated with the recipient's bank account.
-  - `emailAddress (string, Required)` — Email address for sending transfer notifications.
-  - `transferNote (string, Optional)` — Optional note or memo for the transfer.
-  - `transferReference (string, Required)` — Unique reference for the transfer transaction.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/transfer/all-banks`
+- `params?: TransferQueryParams` **(Optional)** — Optional query parameters.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransferBankItem[]>>`
 
 ```javascript
-const transfer = await paymish.transfer.createSingleTransfer(
-  {
-    amount: 1000,
-    bankCode: "999998",
-    bankName: "Zenith Bank",
-    accountNumber: "0051762787",
-    accountName: "Test Account",
-    emailAddress: "email@example.com",
-    transferNote: "Payment for invoice #1234",
-    transferReference: "INV1234TRANS5678",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+const banks = await paymish.transfer.getAllBanks(undefined, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `getTransferList(params, [options])`
+#### `createSingleTransfer(payload, options?)`
 
-Retrieves a paginated list of transfers with required and optional query filters.
+Initiates a single transfer to a recipient bank account.
 
-- `params (Object, Required)`
-  - `businessId (integer, Required)` — The unique identifier of the business.
-  - `limit (integer, Required)` — The maximum number of records to return.
-  - `page (integer, Required)` — The current page number for pagination.
-  - `transferReference (string, Optional)` — The reference number of the transfer.
-  - `status (string, Optional)` — The status of the transfer (e.g., `Successful`, `Failed`, `Pending`).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/transfer/create-single-transfer`
+- `payload: CreateSingleTransferPayload` **(Required)**
+  - `amount: number` — Amount to transfer in the smallest currency unit.
+  - `bankCode: string` — Recipient bank code.
+  - `bankName?: string` — Optional recipient bank name.
+  - `accountNumber: string` — Recipient bank account number.
+  - `accountName: string` — Recipient bank account name.
+  - `emailAddress: string` — Recipient or notification email address.
+  - `transferNote?: string` — Optional transfer note or memo.
+  - `transferReference: string` — Unique transfer reference.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransferRecord>>`
 
 ```javascript
-const transfers = await paymish.transfer.getTransferList(
-  {
-    businessId: 18,
-    limit: 10,
-    page: 1,
-    status: "Successful",
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { CreateSingleTransferPayload } from "paymish-typescript-sdk";
+
+const payload: CreateSingleTransferPayload = {
+  amount: 500000,
+  bankCode: "058",
+  bankName: "GTBank",
+  accountNumber: "0123456789",
+  accountName: "Chinedu Okafor",
+  emailAddress: "chinedu@example.com",
+  transferNote: "November payout",
+  transferReference: "TRF_20261207_001",
+};
+
+const transfer = await paymish.transfer.createSingleTransfer(payload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `getBalance(params, [options])`
+#### `getTransferList(params, options?)`
+
+Retrieves a paginated list of transfers with required business/pagination parameters and optional filters.
+
+- **Endpoint:** `GET /api/transaction-service/external/v1/transfer/get-transfer-list`
+- `params: GetTransferListParams` **(Required)**
+  - `businessId: number | string` — Unique business identifier.
+  - `limit: number` — Maximum records per page.
+  - `page: number` — Page number to retrieve.
+  - `transferReference?: string` — Optional transfer reference filter.
+  - `status?: string` — Optional status filter (e.g., `"Successful"`, `"Failed"`, `"Pending"`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransferRecord[]>>`
+
+```javascript
+import type { GetTransferListParams } from "paymish-typescript-sdk";
+
+const params: GetTransferListParams = {
+  businessId: 10,
+  limit: 20,
+  page: 1,
+  status: "Successful",
+};
+
+const list = await paymish.transfer.getTransferList(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
+```
+
+#### `getBalance(params, options?)`
 
 Retrieves the transfer balance for a business.
 
-- `params (Object, Required)`
-  - `businessId (integer, Required)` — The unique identifier of the business.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/transfer/balance`
+- `params: GetTransferBalanceParams` **(Required)**
+  - `businessId: number | string` — Unique business identifier.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransferBalanceData>>`
 
 ```javascript
 const balance = await paymish.transfer.getBalance(
-  { businessId: 18 },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { businessId: 10 },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `getTransferDetails(params, [options])`
+#### `getTransferDetails(params, options?)`
 
-Retrieves transfer details.
+Retrieves details for a specific transfer using its `transferCode`.
 
-- `params (Object, Required)`
-  - `transferCode (string, Required)` — The unique code of the transfer.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/transfer/transfer-details`
+- `params: GetTransferDetailsParams` **(Required)**
+  - `transferCode: string` — Unique transfer code.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransferRecord>>`
 
 ```javascript
 const details = await paymish.transfer.getTransferDetails(
-  { transferCode: "TRF_12345" },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { transferCode: "TRF_CODE_001" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
-#### `submitBulkTransfer(payload, [options])`
+#### `submitBulkTransfer(payload, options?)`
 
-Submits a bulk transfer.
+Submits a batch of transfers debited from a specified source account.
 
-- `payload (Object, Required)`
-  - `debitBankCode (string, Required)` — The bank code from which funds are debited.
-  - `debitAccountNumber (string, Required)` — The account number from which funds are debited.
-  - `data (Array[Object], Required)` — Array of transfer items.
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `POST /api/transaction-service/external/v1/transfer/submit-bulk-transfer`
+- `payload: SubmitBulkTransferPayload` **(Required)**
+  - `debitBankCode: string` — Source debit bank code.
+  - `debitAccountNumber: string` — Source debit account number.
+  - `data: BulkTransferItem[]` — Array of transfer items to process.
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransferRecord>>`
 
 ```javascript
-const bulkTransfer = await paymish.transfer.submitBulkTransfer(
-  {
-    debitBankCode: "998",
-    debitAccountNumber: "0112345678",
-    data: [
-      {
-        accountNumber: "0051762787",
-        bankCode: "999998",
-        amount: 1000,
-        accountName: "User One",
-        emailAddress: "one@example.com",
-        transferReference: "TRF_01",
-      },
-    ],
-  },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { SubmitBulkTransferPayload } from "paymish-typescript-sdk";
+
+const bulkPayload: SubmitBulkTransferPayload = {
+  debitBankCode: "058",
+  debitAccountNumber: "0987654321",
+  data: [
+    {
+      amount: 100000,
+      bankCode: "044",
+      accountNumber: "1122334455",
+      accountName: "Amaka Eze",
+      transferReference: "BLK_ITEM_001",
+    },
+  ],
+};
+
+const bulkResult = await paymish.transfer.submitBulkTransfer(bulkPayload, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
 ### Transfers Resource (`paymish.transfers`)
