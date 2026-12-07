@@ -3019,31 +3019,43 @@ const bulkResult = await paymish.transfer.submitBulkTransfer(bulkPayload, {
 
 ### Transfers Resource (`paymish.transfers`)
 
-#### `listTransfers([params], [options])`
+#### `listTransfers(params?, options?)`
 
-Retrieves a list of transfers.
+Retrieves a list of transfers with optional query parameters.
 
-- `params (Object, Optional)` — Optional query parameters (e.g., `page`, `limit`).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/get-transfer-list`
+- `params?: TransfersListParams` **(Optional)** — Optional query parameters (such as `businessId`, `page`, `limit`, `status`, or `transferReference`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransferSummaryRecord[]>>`
 
 ```javascript
-const transfers = await paymish.transfers.listTransfers(
-  { page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
-);
+import type { TransfersListParams } from "paymish-typescript-sdk";
+
+const params: TransfersListParams = {
+  businessId: 10,
+  page: 1,
+  limit: 20,
+  status: "Successful",
+};
+
+const transfers = await paymish.transfers.listTransfers(params, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
-#### `listRecipients([params], [options])`
+#### `listRecipients(params?, options?)`
 
-Retrieves a list of recipients.
+Retrieves a list of transfer recipients with optional query parameters.
 
-- `params (Object, Optional)` — Optional query parameters (e.g., `page`, `limit`).
-- `options (Object, Optional)` — Custom per-request options.
+- **Endpoint:** `GET /api/transaction-service/external/v1/get-recipient-list`
+- `params?: TransfersListParams` **(Optional)** — Optional query parameters (such as `businessId`, `page`, `limit`, or `status`).
+- `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
+- **Returns:** `Promise<ApiResponse<TransferRecipientRecord[]>>`
 
 ```javascript
 const recipients = await paymish.transfers.listRecipients(
-  { page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { businessId: 10, page: 1, limit: 25 },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
 );
 ```
 
