@@ -40,16 +40,11 @@ export class InitializeCheckout {
    */
   public async initializeTransaction(
     payload: InitializeTransactionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<InitializedCheckoutData>> {
-    if (
-      !payload ||
-      !payload.email ||
-      payload.amount === undefined ||
-      payload.amount === null
-    ) {
+    if (!payload || !payload.email || payload.amount === undefined || payload.amount === null) {
       throw new Error(
-        "Invalid payload: 'email' and 'amount' are required to initialize a transaction.",
+        "Invalid payload: 'email' and 'amount' are required to initialize a transaction."
       );
     }
 
@@ -57,7 +52,7 @@ export class InitializeCheckout {
       "POST",
       "/api/transaction-service/external/v1/transaction-initialize",
       payload,
-      options,
+      options
     );
   }
 
@@ -67,16 +62,11 @@ export class InitializeCheckout {
    */
   public async initializeDva(
     payload: InitializeDvaPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<InitializedCheckoutData>> {
-    if (
-      !payload ||
-      !payload.email ||
-      payload.amount === undefined ||
-      payload.amount === null
-    ) {
+    if (!payload || !payload.email || payload.amount === undefined || payload.amount === null) {
       throw new Error(
-        "Invalid payload: 'email' and 'amount' are required to initialize a DVA transaction.",
+        "Invalid payload: 'email' and 'amount' are required to initialize a DVA transaction."
       );
     }
 
@@ -84,7 +74,7 @@ export class InitializeCheckout {
       "POST",
       "/api/transaction-service/external/v1/transaction-initialize/dva",
       payload,
-      options,
+      options
     );
   }
 }

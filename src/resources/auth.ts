@@ -34,12 +34,10 @@ export class Auth {
    */
   public async generateToken(
     credentials: AuthCredentials,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<GenerateTokenData>> {
     if (!credentials || !credentials.public_key || !credentials.secret_key) {
-      throw new Error(
-        "Both public_key and secret_key are required to generate a token.",
-      );
+      throw new Error("Both public_key and secret_key are required to generate a token.");
     }
 
     return this.client.request<ApiResponse<GenerateTokenData>>(
@@ -49,7 +47,7 @@ export class Auth {
         public_key: credentials.public_key,
         secret_key: credentials.secret_key,
       },
-      options,
+      options
     );
   }
 }

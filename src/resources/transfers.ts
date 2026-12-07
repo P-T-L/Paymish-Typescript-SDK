@@ -44,7 +44,7 @@ export class Transfers {
    */
   public async listTransfers(
     params: TransfersListParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransferSummaryRecord[]>> {
     const searchParams = new URLSearchParams();
 
@@ -65,7 +65,7 @@ export class Transfers {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 
@@ -75,7 +75,7 @@ export class Transfers {
    */
   public async listRecipients(
     params: TransfersListParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransferRecipientRecord[]>> {
     const searchParams = new URLSearchParams();
 
@@ -96,7 +96,7 @@ export class Transfers {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 }

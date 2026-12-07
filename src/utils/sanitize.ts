@@ -19,7 +19,7 @@ export function sanitize<T>(data: T): T {
     // Redact JWT tokens or long secret key strings if present directly
     const redacted = data.replace(
       /(sk_[a-zA-Z0-9_]+|eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)/g,
-      "[REDACTED]",
+      "[REDACTED]"
     );
     return redacted as unknown as T;
   }
@@ -35,13 +35,12 @@ export function sanitize<T>(data: T): T {
   const sanitized: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
     const isSensitive = SENSITIVE_KEYS.some((sensitiveKey) =>
-      key.toLowerCase().includes(sensitiveKey),
+      key.toLowerCase().includes(sensitiveKey)
     );
 
     if (isSensitive && typeof value === "string") {
       // Keep first 4 characters for debugging, redact the rest
-      sanitized[key] =
-        value.length > 8 ? `${value.slice(0, 4)}***[REDACTED]` : "[REDACTED]";
+      sanitized[key] = value.length > 8 ? `${value.slice(0, 4)}***[REDACTED]` : "[REDACTED]";
     } else if (typeof value === "object" && value !== null) {
       sanitized[key] = sanitize(value);
     } else {

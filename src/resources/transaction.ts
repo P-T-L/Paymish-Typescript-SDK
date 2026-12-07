@@ -241,7 +241,7 @@ export class Transaction {
    */
   public async getDocuments(
     params: GetTransactionDocumentsParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord[]>> {
     if (
       !params ||
@@ -253,7 +253,7 @@ export class Transaction {
       params.page === null
     ) {
       throw new Error(
-        "Invalid parameters: 'businessId', 'limit', and 'page' are required to retrieve transaction documents.",
+        "Invalid parameters: 'businessId', 'limit', and 'page' are required to retrieve transaction documents."
       );
     }
 
@@ -267,12 +267,7 @@ export class Transaction {
 
     const endpoint = `/api/transaction-service/external/v1/list?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<TransactionRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<TransactionRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -281,7 +276,7 @@ export class Transaction {
    */
   public async transactionWithCard(
     payload: TransactionWithCardPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord>> {
     if (
       !payload ||
@@ -304,7 +299,7 @@ export class Transaction {
       payload.cvv === null
     ) {
       throw new Error(
-        "Invalid payload: 'businessId', 'customerId', 'planId', 'channel', 'amount', 'cardNumber', 'expiryYear', 'expiryMonth', and 'cvv' are required.",
+        "Invalid payload: 'businessId', 'customerId', 'planId', 'channel', 'amount', 'cardNumber', 'expiryYear', 'expiryMonth', and 'cvv' are required."
       );
     }
 
@@ -312,7 +307,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/transaction-with-card",
       payload,
-      options,
+      options
     );
   }
 
@@ -322,7 +317,7 @@ export class Transaction {
    */
   public async transactionWithNdd(
     payload: TransactionWithNddPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord>> {
     if (
       !payload ||
@@ -339,7 +334,7 @@ export class Transaction {
       typeof payload.ndd !== "object"
     ) {
       throw new Error(
-        "Invalid payload: 'businessId', 'customerId', 'planId', 'channel', 'amount', and 'ndd' are required.",
+        "Invalid payload: 'businessId', 'customerId', 'planId', 'channel', 'amount', and 'ndd' are required."
       );
     }
 
@@ -347,7 +342,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/transaction-with-ndd",
       payload,
-      options,
+      options
     );
   }
 
@@ -357,7 +352,7 @@ export class Transaction {
    */
   public async transactionWithQr(
     payload: TransactionWithQrPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord>> {
     if (
       !payload ||
@@ -374,7 +369,7 @@ export class Transaction {
       !payload.sub_mch_no
     ) {
       throw new Error(
-        "Invalid payload: 'businessId', 'customerId', 'planId', 'channel', 'amount', 'mch_no', and 'sub_mch_no' are required.",
+        "Invalid payload: 'businessId', 'customerId', 'planId', 'channel', 'amount', 'mch_no', and 'sub_mch_no' are required."
       );
     }
 
@@ -382,7 +377,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/transaction-with-qr",
       payload,
-      options,
+      options
     );
   }
 
@@ -392,7 +387,7 @@ export class Transaction {
    */
   public async getBankList(
     params: GetBankListParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<BankListItem[]>> {
     const searchParams = new URLSearchParams();
 
@@ -409,12 +404,7 @@ export class Transaction {
       queryString ? `?${queryString}` : ""
     }`;
 
-    return this.client.request<ApiResponse<BankListItem[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<BankListItem[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -423,7 +413,7 @@ export class Transaction {
    */
   public async transactionWithBank(
     payload: TransactionWithBankPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord>> {
     if (
       !payload ||
@@ -438,7 +428,7 @@ export class Transaction {
       !payload.DestinationInstitutionCode
     ) {
       throw new Error(
-        "Invalid payload: 'businessId', 'customerId', 'channel', 'amount', 'AccountNumber', and 'DestinationInstitutionCode' are required.",
+        "Invalid payload: 'businessId', 'customerId', 'channel', 'amount', 'AccountNumber', and 'DestinationInstitutionCode' are required."
       );
     }
 
@@ -446,7 +436,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/transaction-with-bank",
       payload,
-      options,
+      options
     );
   }
 
@@ -456,15 +446,11 @@ export class Transaction {
    */
   public async verifyBankDetails(
     payload: VerifyBankDetailsPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<BankVerificationResult>> {
-    if (
-      !payload ||
-      !payload.DestinationInstitutionCode ||
-      !payload.AccountNumber
-    ) {
+    if (!payload || !payload.DestinationInstitutionCode || !payload.AccountNumber) {
       throw new Error(
-        "Invalid payload: 'DestinationInstitutionCode' and 'AccountNumber' are required to verify bank details.",
+        "Invalid payload: 'DestinationInstitutionCode' and 'AccountNumber' are required to verify bank details."
       );
     }
 
@@ -472,7 +458,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/bank-verify",
       payload,
-      options,
+      options
     );
   }
 
@@ -482,7 +468,7 @@ export class Transaction {
    */
   public async transactionWithUssd(
     payload: TransactionWithUssdPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord>> {
     if (
       !payload ||
@@ -495,7 +481,7 @@ export class Transaction {
       payload.amount === null
     ) {
       throw new Error(
-        "Invalid payload: 'businessId', 'customerId', 'channel', and 'amount' are required.",
+        "Invalid payload: 'businessId', 'customerId', 'channel', and 'amount' are required."
       );
     }
 
@@ -503,7 +489,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/transaction-with-ussd",
       payload,
-      options,
+      options
     );
   }
 
@@ -513,11 +499,11 @@ export class Transaction {
    */
   public async verifyUssdTransaction(
     payload: VerifyUssdTransactionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord>> {
     if (!payload || !payload.ussdTransactionId) {
       throw new Error(
-        "Invalid payload: 'ussdTransactionId' is required to verify a USSD transaction.",
+        "Invalid payload: 'ussdTransactionId' is required to verify a USSD transaction."
       );
     }
 
@@ -525,7 +511,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/transaction-with-ussd-verify",
       payload,
-      options,
+      options
     );
   }
 
@@ -535,7 +521,7 @@ export class Transaction {
    */
   public async refundTransaction(
     payload: RefundTransactionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<RefundRecord>> {
     if (
       !payload ||
@@ -544,7 +530,7 @@ export class Transaction {
       payload.amount === null
     ) {
       throw new Error(
-        "Invalid payload: 'transactionRef' and 'amount' are required to refund a transaction.",
+        "Invalid payload: 'transactionRef' and 'amount' are required to refund a transaction."
       );
     }
 
@@ -552,7 +538,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/refund-transaction",
       payload,
-      options,
+      options
     );
   }
 
@@ -562,7 +548,7 @@ export class Transaction {
    */
   public async getRefundList(
     params: GetRefundListParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<RefundRecord[]>> {
     if (
       !params ||
@@ -574,7 +560,7 @@ export class Transaction {
       params.page === null
     ) {
       throw new Error(
-        "Invalid parameters: 'businessId', 'limit', and 'page' are required to retrieve the refund list.",
+        "Invalid parameters: 'businessId', 'limit', and 'page' are required to retrieve the refund list."
       );
     }
 
@@ -588,12 +574,7 @@ export class Transaction {
 
     const endpoint = `/api/transaction-service/external/v1/refund-list?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<RefundRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<RefundRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -602,7 +583,7 @@ export class Transaction {
    */
   public async getRefundDetails(
     params: GetRefundDetailsParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<RefundRecord>> {
     if (
       !params ||
@@ -611,7 +592,7 @@ export class Transaction {
       (!params.reference && !params.refundId)
     ) {
       throw new Error(
-        "Invalid parameters: 'businessId' and either 'reference' or 'refundId' are required to retrieve refund details.",
+        "Invalid parameters: 'businessId' and either 'reference' or 'refundId' are required to retrieve refund details."
       );
     }
 
@@ -625,12 +606,7 @@ export class Transaction {
 
     const endpoint = `/api/transaction-service/external/v1/refund-details?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<RefundRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<RefundRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -639,7 +615,7 @@ export class Transaction {
    */
   public async getRefundByReference(
     params: GetRefundByReferenceParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<RefundRecord>> {
     if (
       !params ||
@@ -648,7 +624,7 @@ export class Transaction {
       !params.reference
     ) {
       throw new Error(
-        "Invalid parameters: 'businessId' and 'reference' are required to retrieve refund details by reference.",
+        "Invalid parameters: 'businessId' and 'reference' are required to retrieve refund details by reference."
       );
     }
 
@@ -662,12 +638,7 @@ export class Transaction {
 
     const endpoint = `/api/transaction-service/external/v1/refund-by-reference?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<RefundRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<RefundRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -676,11 +647,11 @@ export class Transaction {
    */
   public async verifyAccount(
     payload: VerifyAccountPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<AccountVerificationResult>> {
     if (!payload || !payload.bankCode || !payload.accountNumber) {
       throw new Error(
-        "Invalid payload: 'bankCode' and 'accountNumber' are required to verify an account.",
+        "Invalid payload: 'bankCode' and 'accountNumber' are required to verify an account."
       );
     }
 
@@ -688,7 +659,7 @@ export class Transaction {
       "POST",
       "/api/transaction-service/external/v1/verify-account",
       payload,
-      options,
+      options
     );
   }
 
@@ -698,7 +669,7 @@ export class Transaction {
    */
   public async getDebitAccounts(
     params: GetDebitAccountsParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DebitAccountRecord[]>> {
     const searchParams = new URLSearchParams();
 
@@ -715,12 +686,7 @@ export class Transaction {
       queryString ? `?${queryString}` : ""
     }`;
 
-    return this.client.request<ApiResponse<DebitAccountRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<DebitAccountRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -729,11 +695,11 @@ export class Transaction {
    */
   public async getScheduledTransactions(
     params: GetScheduledTransactionsParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ScheduledTransactionRecord[]>> {
     if (!params || !params.scheduleId) {
       throw new Error(
-        "Invalid parameters: 'scheduleId' is required to retrieve scheduled transactions.",
+        "Invalid parameters: 'scheduleId' is required to retrieve scheduled transactions."
       );
     }
 
@@ -751,7 +717,7 @@ export class Transaction {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 }

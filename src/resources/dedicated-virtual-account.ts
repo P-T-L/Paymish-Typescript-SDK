@@ -18,8 +18,7 @@ export interface DedicatedAccountIdentifierObject {
   [key: string]: unknown;
 }
 
-export type DedicatedAccountIdentifierInput =
-  string | number | DedicatedAccountIdentifierObject;
+export type DedicatedAccountIdentifierInput = string | number | DedicatedAccountIdentifierObject;
 
 export interface UpdateDedicatedAccountPayload {
   [key: string]: unknown;
@@ -64,11 +63,11 @@ export class DedicatedVirtualAccount {
    */
   public async createAccount(
     payload: CreateDedicatedAccountPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DedicatedVirtualAccountRecord>> {
     if (!payload || typeof payload !== "object") {
       throw new Error(
-        "Invalid payload: A valid payload object is required to create a dedicated virtual account.",
+        "Invalid payload: A valid payload object is required to create a dedicated virtual account."
       );
     }
 
@@ -76,7 +75,7 @@ export class DedicatedVirtualAccount {
       "POST",
       "/api/transaction-service/external/v1/dedicated-virtual-accounts",
       payload,
-      options,
+      options
     );
   }
 
@@ -86,18 +85,14 @@ export class DedicatedVirtualAccount {
    */
   public async listAccounts(
     params: ListDedicatedAccountsParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DedicatedVirtualAccountRecord[]>> {
-    const queryParams: Record<
-      string,
-      string | number | boolean | undefined | null
-    > = {
+    const queryParams: Record<string, string | number | boolean | undefined | null> = {
       page: 1,
       limit: 10,
       ...params,
     };
-    let endpoint =
-      "/api/transaction-service/external/v1/dedicated-virtual-accounts";
+    let endpoint = "/api/transaction-service/external/v1/dedicated-virtual-accounts";
     const searchParams = new URLSearchParams();
 
     for (const [key, value] of Object.entries(queryParams)) {
@@ -115,7 +110,7 @@ export class DedicatedVirtualAccount {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 
@@ -125,7 +120,7 @@ export class DedicatedVirtualAccount {
    */
   public async getAccountByCustomerId(
     identifier: DedicatedAccountIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DedicatedVirtualAccountRecord>> {
     const customerId =
       typeof identifier === "object" && identifier !== null
@@ -134,7 +129,7 @@ export class DedicatedVirtualAccount {
 
     if (customerId == null || customerId === "") {
       throw new Error(
-        "Invalid parameter: 'customerId' is required to retrieve a dedicated virtual account.",
+        "Invalid parameter: 'customerId' is required to retrieve a dedicated virtual account."
       );
     }
 
@@ -144,7 +139,7 @@ export class DedicatedVirtualAccount {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 
@@ -155,7 +150,7 @@ export class DedicatedVirtualAccount {
   public async updateAccountByCustomerId(
     identifier: DedicatedAccountIdentifierInput,
     payload: UpdateDedicatedAccountPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DedicatedVirtualAccountRecord>> {
     const customerId =
       typeof identifier === "object" && identifier !== null
@@ -164,13 +159,13 @@ export class DedicatedVirtualAccount {
 
     if (customerId == null || customerId === "") {
       throw new Error(
-        "Invalid parameter: 'customerId' is required to update a dedicated virtual account.",
+        "Invalid parameter: 'customerId' is required to update a dedicated virtual account."
       );
     }
 
     if (!payload || typeof payload !== "object") {
       throw new Error(
-        "Invalid payload: A valid payload object is required to update a dedicated virtual account.",
+        "Invalid payload: A valid payload object is required to update a dedicated virtual account."
       );
     }
 
@@ -180,7 +175,7 @@ export class DedicatedVirtualAccount {
       "PUT",
       endpoint,
       payload,
-      options,
+      options
     );
   }
 
@@ -190,16 +185,15 @@ export class DedicatedVirtualAccount {
    */
   public async requeryAccount(
     params: RequeryDedicatedAccountParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DedicatedVirtualAccountRecord>> {
     if (!params || !params.account_number || !params.provider_slug) {
       throw new Error(
-        "Invalid parameters: 'account_number' and 'provider_slug' are required query parameters.",
+        "Invalid parameters: 'account_number' and 'provider_slug' are required query parameters."
       );
     }
 
-    let endpoint =
-      "/api/transaction-service/external/v1/dedicated-virtual-accounts/requery";
+    let endpoint = "/api/transaction-service/external/v1/dedicated-virtual-accounts/requery";
     const searchParams = new URLSearchParams();
 
     for (const [key, value] of Object.entries(params)) {
@@ -217,7 +211,7 @@ export class DedicatedVirtualAccount {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 
@@ -227,17 +221,11 @@ export class DedicatedVirtualAccount {
    */
   public async assignAccount(
     payload: AssignDedicatedAccountPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DedicatedVirtualAccountRecord>> {
-    if (
-      !payload ||
-      !payload.first_name ||
-      !payload.last_name ||
-      !payload.email ||
-      !payload.phone
-    ) {
+    if (!payload || !payload.first_name || !payload.last_name || !payload.email || !payload.phone) {
       throw new Error(
-        "Invalid payload: 'email', 'first_name', 'last_name', and 'phone' are required fields.",
+        "Invalid payload: 'email', 'first_name', 'last_name', and 'phone' are required fields."
       );
     }
 
@@ -245,7 +233,7 @@ export class DedicatedVirtualAccount {
       "POST",
       "/api/transaction-service/external/v1/dedicated-virtual-accounts/assign",
       payload,
-      options,
+      options
     );
   }
 }

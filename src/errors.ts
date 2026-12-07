@@ -10,7 +10,7 @@ export class PaymishError extends Error {
     message: string,
     statusCode: number,
     errors: unknown = null,
-    requestData: unknown = null,
+    requestData: unknown = null
   ) {
     super(message);
     this.statusCode = statusCode;

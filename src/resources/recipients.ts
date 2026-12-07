@@ -58,7 +58,7 @@ export class Recipients {
    */
   public async getRecipientList(
     params: GetRecipientListParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<RecipientRecord[]>> {
     if (
       !params ||
@@ -71,7 +71,7 @@ export class Recipients {
       params.page === null
     ) {
       throw new Error(
-        "Invalid parameters: 'businessId', 'limit', and 'page' are required to retrieve the recipient list.",
+        "Invalid parameters: 'businessId', 'limit', and 'page' are required to retrieve the recipient list."
       );
     }
 
@@ -90,20 +90,12 @@ export class Recipients {
       params.searchRecipientAccountName !== null &&
       params.searchRecipientAccountName !== ""
     ) {
-      searchParams.append(
-        "searchRecipientAccountName",
-        String(params.searchRecipientAccountName),
-      );
+      searchParams.append("searchRecipientAccountName", String(params.searchRecipientAccountName));
     }
 
     const endpoint = `/api/transaction-service/external/v1/transfer/get-recipient-list?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<RecipientRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<RecipientRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -112,7 +104,7 @@ export class Recipients {
    */
   public async getRecipientDetails(
     identifier: RecipientCodeInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<RecipientRecord>> {
     let recipientCode: string | undefined;
 
@@ -122,13 +114,9 @@ export class Recipients {
       recipientCode = identifier;
     }
 
-    if (
-      recipientCode === undefined ||
-      recipientCode === null ||
-      recipientCode === ""
-    ) {
+    if (recipientCode === undefined || recipientCode === null || recipientCode === "") {
       throw new Error(
-        "Invalid parameter: 'recipientCode' is required to retrieve recipient details.",
+        "Invalid parameter: 'recipientCode' is required to retrieve recipient details."
       );
     }
 
@@ -137,12 +125,7 @@ export class Recipients {
     });
     const endpoint = `/api/transaction-service/external/v1/transfer/get-recipient-details?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<RecipientRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<RecipientRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -151,7 +134,7 @@ export class Recipients {
    */
   public async deleteRecipient(
     identifier: RecipientIdInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<RecipientRecord>> {
     let recipientId: RecipientId | undefined;
 
@@ -161,14 +144,8 @@ export class Recipients {
       recipientId = identifier;
     }
 
-    if (
-      recipientId === undefined ||
-      recipientId === null ||
-      recipientId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'recipientId' is required to delete a recipient.",
-      );
+    if (recipientId === undefined || recipientId === null || recipientId === "") {
+      throw new Error("Invalid parameter: 'recipientId' is required to delete a recipient.");
     }
 
     const searchParams = new URLSearchParams({
@@ -176,12 +153,7 @@ export class Recipients {
     });
     const endpoint = `/api/transaction-service/external/v1/transfer/recipient?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<RecipientRecord>>(
-      "DELETE",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<RecipientRecord>>("DELETE", endpoint, null, options);
   }
 
   /**
@@ -190,7 +162,7 @@ export class Recipients {
    */
   public async blacklistRecipient(
     payload: BlacklistRecipientPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<RecipientRecord>> {
     if (
       !payload ||
@@ -199,9 +171,7 @@ export class Recipients {
       payload.isBlackListed === undefined ||
       payload.isBlackListed === null
     ) {
-      throw new Error(
-        "Invalid payload: 'recipientId' and 'isBlackListed' are required.",
-      );
+      throw new Error("Invalid payload: 'recipientId' and 'isBlackListed' are required.");
     }
 
     const requestPayload: BlacklistRecipientPayload = {
@@ -213,7 +183,7 @@ export class Recipients {
       "POST",
       "/api/transaction-service/external/v1/transfer/blacklist-recipient",
       requestPayload,
-      options,
+      options
     );
   }
 }

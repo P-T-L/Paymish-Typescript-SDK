@@ -39,13 +39,13 @@ export class TransactionDisputes {
    * GET /api/transaction-service/external/v1/disputes
    */
   public async listDisputes(
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionDisputeRecord[]>> {
     return this.client.request<ApiResponse<TransactionDisputeRecord[]>>(
       "GET",
       "/api/transaction-service/external/v1/disputes",
       null,
-      options,
+      options
     );
   }
 
@@ -55,13 +55,13 @@ export class TransactionDisputes {
    */
   public async createDispute(
     payload: CreateTransactionDisputePayload = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionDisputeRecord>> {
     return this.client.request<ApiResponse<TransactionDisputeRecord>>(
       "POST",
       "/api/transaction-service/external/v1/disputes",
       payload,
-      options,
+      options
     );
   }
 
@@ -71,7 +71,7 @@ export class TransactionDisputes {
    */
   public async getDisputeById(
     disputeId: TransactionDisputeIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionDisputeRecord>> {
     const id =
       typeof disputeId === "object" && disputeId !== null
@@ -79,16 +79,14 @@ export class TransactionDisputes {
         : disputeId;
 
     if (!id && id !== 0) {
-      throw new Error(
-        "Invalid parameter: 'disputeId' is required to retrieve dispute details.",
-      );
+      throw new Error("Invalid parameter: 'disputeId' is required to retrieve dispute details.");
     }
 
     return this.client.request<ApiResponse<TransactionDisputeRecord>>(
       "GET",
       `/api/transaction-service/external/v1/disputes/${id}`,
       null,
-      options,
+      options
     );
   }
 
@@ -99,7 +97,7 @@ export class TransactionDisputes {
   public async updateDispute(
     disputeId: TransactionDisputeIdentifierInput,
     payload: UpdateTransactionDisputePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionDisputeRecord>> {
     const id =
       typeof disputeId === "object" && disputeId !== null
@@ -107,22 +105,18 @@ export class TransactionDisputes {
         : disputeId;
 
     if (!id && id !== 0) {
-      throw new Error(
-        "Invalid parameter: 'disputeId' is required to update a dispute.",
-      );
+      throw new Error("Invalid parameter: 'disputeId' is required to update a dispute.");
     }
 
     if (!payload || typeof payload !== "object") {
-      throw new Error(
-        "Invalid payload: A valid payload object is required to update a dispute.",
-      );
+      throw new Error("Invalid payload: A valid payload object is required to update a dispute.");
     }
 
     return this.client.request<ApiResponse<TransactionDisputeRecord>>(
       "PUT",
       `/api/transaction-service/external/v1/disputes/${id}`,
       payload,
-      options,
+      options
     );
   }
 }

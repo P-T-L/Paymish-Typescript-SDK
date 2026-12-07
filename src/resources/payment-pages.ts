@@ -38,8 +38,7 @@ export interface GetAssociatedProductsObjectParams extends PaymentPageIdObject {
   searchProduct?: string;
 }
 
-export type GetAssociatedProductsInput =
-  PaymentPageId | GetAssociatedProductsObjectParams;
+export type GetAssociatedProductsInput = PaymentPageId | GetAssociatedProductsObjectParams;
 
 export interface UpdatePaymentPageObjectPayload extends PaymentPageIdObject {
   pageName?: string;
@@ -129,11 +128,11 @@ export class PaymentPages {
    */
   public async checkCustomLinkExists(
     payload: CheckCustomLinkExistsPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<Record<string, unknown>>> {
     if (!payload || !payload.customLink) {
       throw new Error(
-        "Invalid payload: 'customLink' is required to check if a custom link exists.",
+        "Invalid payload: 'customLink' is required to check if a custom link exists."
       );
     }
 
@@ -141,7 +140,7 @@ export class PaymentPages {
       "POST",
       "/api/payment-service/external/v1/payment-pages/custom-link-check-exist",
       payload,
-      options,
+      options
     );
   }
 
@@ -151,7 +150,7 @@ export class PaymentPages {
    */
   public async createPaymentPage(
     payload: CreatePaymentPageInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageRecord>> {
     let requestBody: FormData | CreatePaymentPageObjectPayload = payload;
 
@@ -163,7 +162,7 @@ export class PaymentPages {
         !payload.pageName
       ) {
         throw new Error(
-          "Invalid payload: 'businessId' and 'pageName' are required to create a payment page.",
+          "Invalid payload: 'businessId' and 'pageName' are required to create a payment page."
         );
       }
 
@@ -185,7 +184,7 @@ export class PaymentPages {
       "POST",
       "/api/payment-service/external/v1/payment-pages/create-pages",
       requestBody,
-      options,
+      options
     );
   }
 
@@ -195,7 +194,7 @@ export class PaymentPages {
    */
   public async getPaymentPages(
     params: GetPaymentPagesParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageRecord[]>> {
     const queryParams = new URLSearchParams();
 
@@ -226,12 +225,7 @@ export class PaymentPages {
       ? `/api/payment-service/external/v1/payment-pages/get-pages?${queryString}`
       : "/api/payment-service/external/v1/payment-pages/get-pages";
 
-    return this.client.request<ApiResponse<PaymentPageRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<PaymentPageRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -240,17 +234,13 @@ export class PaymentPages {
    */
   public async getPageDetails(
     params: PaymentPageDetailsInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageRecord>> {
     const pageId =
-      typeof params === "object" && params !== null
-        ? (params.pageId ?? params.id)
-        : params;
+      typeof params === "object" && params !== null ? (params.pageId ?? params.id) : params;
 
     if (pageId === undefined || pageId === null || pageId === "") {
-      throw new Error(
-        "Invalid parameter: 'pageId' is required to retrieve payment page details.",
-      );
+      throw new Error("Invalid parameter: 'pageId' is required to retrieve payment page details.");
     }
 
     const queryParams = new URLSearchParams();
@@ -258,12 +248,7 @@ export class PaymentPages {
 
     const endpoint = `/api/payment-service/external/v1/payment-pages/get-page-details?${queryParams.toString()}`;
 
-    return this.client.request<ApiResponse<PaymentPageRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<PaymentPageRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -272,18 +257,15 @@ export class PaymentPages {
    */
   public async updatePaymentPage(
     payload: UpdatePaymentPageInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageRecord>> {
     let requestBody: FormData | UpdatePaymentPageObjectPayload = payload;
 
     if (!(payload instanceof FormData)) {
-      const pageId =
-        payload && (payload.pageId !== undefined ? payload.pageId : payload.id);
+      const pageId = payload && (payload.pageId !== undefined ? payload.pageId : payload.id);
 
       if (pageId === undefined || pageId === null || pageId === "") {
-        throw new Error(
-          "Invalid payload: 'pageId' is required to update payment page details.",
-        );
+        throw new Error("Invalid payload: 'pageId' is required to update payment page details.");
       }
 
       const formData = new FormData();
@@ -304,7 +286,7 @@ export class PaymentPages {
       "PUT",
       "/api/payment-service/external/v1/payment-pages/update-page-details",
       requestBody,
-      options,
+      options
     );
   }
 
@@ -314,7 +296,7 @@ export class PaymentPages {
    */
   public async updatePageStatus(
     payload: UpdatePageStatusPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageRecord>> {
     if (
       !payload ||
@@ -324,7 +306,7 @@ export class PaymentPages {
       !payload.status
     ) {
       throw new Error(
-        "Invalid payload: 'pageId' and 'status' are required to update payment page status.",
+        "Invalid payload: 'pageId' and 'status' are required to update payment page status."
       );
     }
 
@@ -332,7 +314,7 @@ export class PaymentPages {
       "PUT",
       "/api/payment-service/external/v1/payment-pages/update-page-status",
       payload,
-      options,
+      options
     );
   }
 
@@ -342,7 +324,7 @@ export class PaymentPages {
    */
   public async deletePage(
     payload: DeletePagePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageRecord>> {
     if (
       !payload ||
@@ -353,7 +335,7 @@ export class PaymentPages {
       payload.isDeleted === null
     ) {
       throw new Error(
-        "Invalid payload: 'pageId' and 'isDeleted' are required to delete a payment page.",
+        "Invalid payload: 'pageId' and 'isDeleted' are required to delete a payment page."
       );
     }
 
@@ -361,7 +343,7 @@ export class PaymentPages {
       "POST",
       "/api/payment-service/external/v1/payment-pages/delete-page",
       payload,
-      options,
+      options
     );
   }
 
@@ -371,7 +353,7 @@ export class PaymentPages {
    */
   public async getAssociatedProducts(
     params: GetAssociatedProductsInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageProductRecord[]>> {
     const pageId =
       typeof params === "object" && params !== null
@@ -382,22 +364,16 @@ export class PaymentPages {
 
     if (pageId === undefined || pageId === null || pageId === "") {
       throw new Error(
-        "Invalid parameter: 'pageId' is required to retrieve products associated with a payment page.",
+        "Invalid parameter: 'pageId' is required to retrieve products associated with a payment page."
       );
     }
 
     const searchProduct =
-      typeof params === "object" && params !== null
-        ? params.searchProduct
-        : undefined;
+      typeof params === "object" && params !== null ? params.searchProduct : undefined;
 
     const queryParams = new URLSearchParams();
     queryParams.append("pageId", String(pageId));
-    if (
-      searchProduct !== undefined &&
-      searchProduct !== null &&
-      searchProduct !== ""
-    ) {
+    if (searchProduct !== undefined && searchProduct !== null && searchProduct !== "") {
       queryParams.append("searchProduct", String(searchProduct));
     }
 
@@ -407,7 +383,7 @@ export class PaymentPages {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 
@@ -417,27 +393,18 @@ export class PaymentPages {
    */
   public async addProductToPaymentPage(
     payload: AddProductToPaymentPagePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageProductRecord>> {
-    const pageId =
-      payload && (payload.pageId !== undefined ? payload.pageId : payload.id);
+    const pageId = payload && (payload.pageId !== undefined ? payload.pageId : payload.id);
     const rawProductIds = payload && payload.productIds;
 
-    if (
-      !payload ||
-      pageId === undefined ||
-      pageId === null ||
-      pageId === "" ||
-      !rawProductIds
-    ) {
+    if (!payload || pageId === undefined || pageId === null || pageId === "" || !rawProductIds) {
       throw new Error(
-        "Invalid payload: 'pageId' and 'productIds' are required to add products to a payment page.",
+        "Invalid payload: 'pageId' and 'productIds' are required to add products to a payment page."
       );
     }
 
-    const productIds = Array.isArray(rawProductIds)
-      ? rawProductIds.join(",")
-      : rawProductIds;
+    const productIds = Array.isArray(rawProductIds) ? rawProductIds.join(",") : rawProductIds;
 
     const requestPayload = {
       pageId,
@@ -448,7 +415,7 @@ export class PaymentPages {
       "POST",
       "/api/payment-service/external/v1/payment-pages/payment-page-add-product",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -458,7 +425,7 @@ export class PaymentPages {
    */
   public async deleteProductFromPaymentPage(
     payload: DeleteProductFromPaymentPageInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageProductRecord>> {
     const paymentPageProductId =
       typeof payload === "object" && payload !== null
@@ -473,7 +440,7 @@ export class PaymentPages {
       paymentPageProductId === ""
     ) {
       throw new Error(
-        "Invalid payload: 'paymentPageProductId' is required to delete a product from a payment page.",
+        "Invalid payload: 'paymentPageProductId' is required to delete a product from a payment page."
       );
     }
 
@@ -485,7 +452,7 @@ export class PaymentPages {
       "POST",
       "/api/payment-service/external/v1/payment-pages/payment-page-delete-product",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -495,7 +462,7 @@ export class PaymentPages {
    */
   public async initiateCheckoutDynamicVirtualAccount(
     payload: InitiateCheckoutDvaPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<CheckoutDvaData>> {
     const accessCode = payload && (payload.accessCode ?? payload.access_code);
     const amount = payload && payload.amount;
@@ -508,7 +475,7 @@ export class PaymentPages {
       typeof amount !== "number"
     ) {
       throw new Error(
-        "Invalid payload: 'accessCode' and numeric 'amount' are required to initiate a dynamic virtual account.",
+        "Invalid payload: 'accessCode' and numeric 'amount' are required to initiate a dynamic virtual account."
       );
     }
 
@@ -528,7 +495,7 @@ export class PaymentPages {
       "POST",
       "/api/payment-service/external/v1/payment-pages/initiate-initialize-checkout-dynamic-virtual-account",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -537,13 +504,13 @@ export class PaymentPages {
    * GET /api/transaction-service/external/v1/payment-pages
    */
   public async listPaymentPages(
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageRecord[]>> {
     return this.client.request<ApiResponse<PaymentPageRecord[]>>(
       "GET",
       "/api/transaction-service/external/v1/payment-pages",
       null,
-      options,
+      options
     );
   }
 
@@ -553,13 +520,13 @@ export class PaymentPages {
    */
   public async createPaymentPageTransactionService(
     payload: CreateTransactionPaymentPagePayload = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PaymentPageRecord>> {
     return this.client.request<ApiResponse<PaymentPageRecord>>(
       "POST",
       "/api/transaction-service/external/v1/payment-pages",
       payload,
-      options,
+      options
     );
   }
 }

@@ -50,7 +50,7 @@ export class VirtualAccounts {
    */
   public async listVirtualAccounts(
     params: ListVirtualAccountsParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<VirtualAccountRecord[]>> {
     const searchParams = new URLSearchParams();
 
@@ -67,12 +67,7 @@ export class VirtualAccounts {
       queryString ? `?${queryString}` : ""
     }`;
 
-    return this.client.request<ApiResponse<VirtualAccountRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<VirtualAccountRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -81,19 +76,17 @@ export class VirtualAccounts {
    */
   public async createVirtualAccount(
     payload: CreateVirtualAccountPayload = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<VirtualAccountRecord>> {
     if (!payload || typeof payload !== "object") {
-      throw new Error(
-        "Invalid payload: payload object is required to create a virtual account.",
-      );
+      throw new Error("Invalid payload: payload object is required to create a virtual account.");
     }
 
     return this.client.request<ApiResponse<VirtualAccountRecord>>(
       "POST",
       "/api/transaction-service/external/v1/virtual-accounts",
       payload,
-      options,
+      options
     );
   }
 
@@ -103,23 +96,16 @@ export class VirtualAccounts {
    */
   public async getVirtualAccount(
     id: VirtualAccountId,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<VirtualAccountRecord>> {
     if (id === undefined || id === null || String(id) === "") {
-      throw new Error(
-        "Invalid parameter: 'id' is required to retrieve a virtual account.",
-      );
+      throw new Error("Invalid parameter: 'id' is required to retrieve a virtual account.");
     }
 
     const encodedId = encodeURIComponent(String(id).trim());
     const endpoint = `/api/transaction-service/external/v1/virtual-accounts/${encodedId}`;
 
-    return this.client.request<ApiResponse<VirtualAccountRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<VirtualAccountRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -129,18 +115,14 @@ export class VirtualAccounts {
   public async updateVirtualAccount(
     id: VirtualAccountId,
     payload: UpdateVirtualAccountPayload = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<VirtualAccountRecord>> {
     if (id === undefined || id === null || String(id) === "") {
-      throw new Error(
-        "Invalid parameter: 'id' is required to update a virtual account.",
-      );
+      throw new Error("Invalid parameter: 'id' is required to update a virtual account.");
     }
 
     if (!payload || typeof payload !== "object") {
-      throw new Error(
-        "Invalid payload: payload object is required to update a virtual account.",
-      );
+      throw new Error("Invalid payload: payload object is required to update a virtual account.");
     }
 
     const encodedId = encodeURIComponent(String(id).trim());
@@ -150,7 +132,7 @@ export class VirtualAccounts {
       "PUT",
       endpoint,
       payload,
-      options,
+      options
     );
   }
 }

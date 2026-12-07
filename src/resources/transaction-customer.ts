@@ -48,7 +48,7 @@ export class TransactionCustomer {
    */
   public async listCustomers(
     params: ListTransactionCustomersParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionCustomerRecord[]>> {
     let endpoint = "/api/transaction-service/external/v1/customers";
 
@@ -71,7 +71,7 @@ export class TransactionCustomer {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 
@@ -81,11 +81,11 @@ export class TransactionCustomer {
    */
   public async createCustomer(
     payload: CreateTransactionCustomerPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionCustomerRecord>> {
     if (!payload || typeof payload !== "object") {
       throw new Error(
-        "Invalid payload: A valid payload object is required to create a transaction customer.",
+        "Invalid payload: A valid payload object is required to create a transaction customer."
       );
     }
 
@@ -93,7 +93,7 @@ export class TransactionCustomer {
       "POST",
       "/api/transaction-service/external/v1/customers",
       payload,
-      options,
+      options
     );
   }
 
@@ -103,7 +103,7 @@ export class TransactionCustomer {
    */
   public async getCustomerById(
     identifier: TransactionCustomerIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionCustomerRecord>> {
     const customerId =
       typeof identifier === "object" && identifier !== null
@@ -120,7 +120,7 @@ export class TransactionCustomer {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 
@@ -131,7 +131,7 @@ export class TransactionCustomer {
   public async updateCustomer(
     identifier: TransactionCustomerIdentifierInput,
     payload: UpdateTransactionCustomerPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionCustomerRecord>> {
     const customerId =
       typeof identifier === "object" && identifier !== null
@@ -140,13 +140,13 @@ export class TransactionCustomer {
 
     if (customerId == null || customerId === "") {
       throw new Error(
-        "Invalid parameter: 'customerId' (or 'id') is required to update a customer.",
+        "Invalid parameter: 'customerId' (or 'id') is required to update a customer."
       );
     }
 
     if (!payload || typeof payload !== "object") {
       throw new Error(
-        "Invalid payload: A valid payload object is required to update a transaction customer.",
+        "Invalid payload: A valid payload object is required to update a transaction customer."
       );
     }
 
@@ -156,7 +156,7 @@ export class TransactionCustomer {
       "PUT",
       endpoint,
       payload,
-      options,
+      options
     );
   }
 }

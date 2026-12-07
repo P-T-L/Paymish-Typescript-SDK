@@ -69,7 +69,7 @@ export class Subaccounts {
    */
   public async createSubaccount(
     payload: CreateSubaccountPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubaccountRecord>> {
     if (
       !payload ||
@@ -83,7 +83,7 @@ export class Subaccounts {
       !payload.account_name
     ) {
       throw new Error(
-        "Invalid payload: 'business_name', 'account_number', 'percentage_charge', 'currency', 'bank', and 'account_name' are required.",
+        "Invalid payload: 'business_name', 'account_number', 'percentage_charge', 'currency', 'bank', and 'account_name' are required."
       );
     }
 
@@ -91,7 +91,7 @@ export class Subaccounts {
       "POST",
       "/api/transaction-service/external/v1/subaccounts/",
       payload,
-      options,
+      options
     );
   }
 
@@ -101,7 +101,7 @@ export class Subaccounts {
    */
   public async getAllSubaccounts(
     params: GetAllSubaccountsParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubaccountRecord[]>> {
     if (
       !params ||
@@ -117,7 +117,7 @@ export class Subaccounts {
       params.sortKey === ""
     ) {
       throw new Error(
-        "Invalid parameters: 'page', 'limit', 'sort', and 'sortKey' are required to retrieve subaccounts.",
+        "Invalid parameters: 'page', 'limit', 'sort', and 'sortKey' are required to retrieve subaccounts."
       );
     }
 
@@ -141,12 +141,7 @@ export class Subaccounts {
 
     const endpoint = `/api/transaction-service/external/v1/subaccounts/all?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<SubaccountRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SubaccountRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -155,7 +150,7 @@ export class Subaccounts {
    */
   public async getSubaccountById(
     identifier: SubaccountIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubaccountRecord>> {
     let subaccountId: SubaccountId | undefined;
 
@@ -165,26 +160,15 @@ export class Subaccounts {
       subaccountId = identifier;
     }
 
-    if (
-      subaccountId === undefined ||
-      subaccountId === null ||
-      subaccountId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to retrieve a subaccount.",
-      );
+    if (subaccountId === undefined || subaccountId === null || subaccountId === "") {
+      throw new Error("Invalid parameter: 'id' is required to retrieve a subaccount.");
     }
 
     const endpoint = `/api/transaction-service/external/v1/subaccounts/${encodeURIComponent(
-      String(subaccountId),
+      String(subaccountId)
     )}`;
 
-    return this.client.request<ApiResponse<SubaccountRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SubaccountRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -194,7 +178,7 @@ export class Subaccounts {
   public async updateSubaccount(
     identifier: SubaccountIdentifierInput | UpdateSubaccountPayload,
     payload?: UpdateSubaccountPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubaccountRecord>> {
     let subaccountId: SubaccountId | undefined;
     let requestPayload: UpdateSubaccountPayload | undefined = payload;
@@ -210,21 +194,12 @@ export class Subaccounts {
       if (payload === undefined) {
         requestPayload = identifier as UpdateSubaccountPayload;
       }
-    } else if (
-      typeof identifier === "number" ||
-      typeof identifier === "string"
-    ) {
+    } else if (typeof identifier === "number" || typeof identifier === "string") {
       subaccountId = identifier;
     }
 
-    if (
-      subaccountId === undefined ||
-      subaccountId === null ||
-      subaccountId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to update a subaccount.",
-      );
+    if (subaccountId === undefined || subaccountId === null || subaccountId === "") {
+      throw new Error("Invalid parameter: 'id' is required to update a subaccount.");
     }
 
     if (!requestPayload || typeof requestPayload !== "object") {
@@ -232,14 +207,14 @@ export class Subaccounts {
     }
 
     const endpoint = `/api/transaction-service/external/v1/subaccounts/${encodeURIComponent(
-      String(subaccountId),
+      String(subaccountId)
     )}`;
 
     return this.client.request<ApiResponse<SubaccountRecord>>(
       "PUT",
       endpoint,
       requestPayload,
-      reqOptions,
+      reqOptions
     );
   }
 
@@ -249,7 +224,7 @@ export class Subaccounts {
    */
   public async deleteSubaccount(
     identifier: SubaccountIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubaccountRecord>> {
     let subaccountId: SubaccountId | undefined;
 
@@ -259,26 +234,15 @@ export class Subaccounts {
       subaccountId = identifier;
     }
 
-    if (
-      subaccountId === undefined ||
-      subaccountId === null ||
-      subaccountId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to delete a subaccount.",
-      );
+    if (subaccountId === undefined || subaccountId === null || subaccountId === "") {
+      throw new Error("Invalid parameter: 'id' is required to delete a subaccount.");
     }
 
     const endpoint = `/api/transaction-service/external/v1/subaccounts/${encodeURIComponent(
-      String(subaccountId),
+      String(subaccountId)
     )}`;
 
-    return this.client.request<ApiResponse<SubaccountRecord>>(
-      "DELETE",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SubaccountRecord>>("DELETE", endpoint, null, options);
   }
 }
 

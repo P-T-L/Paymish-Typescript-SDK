@@ -97,7 +97,7 @@ export class Transfer {
    */
   public async getAllBanks(
     params: TransferQueryParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransferBankItem[]>> {
     const searchParams = new URLSearchParams();
 
@@ -114,12 +114,7 @@ export class Transfer {
       queryString ? `?${queryString}` : ""
     }`;
 
-    return this.client.request<ApiResponse<TransferBankItem[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<TransferBankItem[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -128,7 +123,7 @@ export class Transfer {
    */
   public async createSingleTransfer(
     payload: CreateSingleTransferPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransferRecord>> {
     if (
       !payload ||
@@ -141,7 +136,7 @@ export class Transfer {
       !payload.transferReference
     ) {
       throw new Error(
-        "Invalid payload: 'amount', 'bankCode', 'accountNumber', 'accountName', 'emailAddress', and 'transferReference' are required to create a single transfer.",
+        "Invalid payload: 'amount', 'bankCode', 'accountNumber', 'accountName', 'emailAddress', and 'transferReference' are required to create a single transfer."
       );
     }
 
@@ -149,7 +144,7 @@ export class Transfer {
       "POST",
       "/api/transaction-service/external/v1/transfer/create-single-transfer",
       payload,
-      options,
+      options
     );
   }
 
@@ -159,7 +154,7 @@ export class Transfer {
    */
   public async getTransferList(
     params: GetTransferListParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransferRecord[]>> {
     if (
       !params ||
@@ -171,7 +166,7 @@ export class Transfer {
       params.page === null
     ) {
       throw new Error(
-        "Invalid parameters: 'businessId', 'limit', and 'page' are required to retrieve the transfer list.",
+        "Invalid parameters: 'businessId', 'limit', and 'page' are required to retrieve the transfer list."
       );
     }
 
@@ -185,12 +180,7 @@ export class Transfer {
 
     const endpoint = `/api/transaction-service/external/v1/transfer/get-transfer-list?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<TransferRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<TransferRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -199,16 +189,10 @@ export class Transfer {
    */
   public async getBalance(
     params: GetTransferBalanceParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransferBalanceData>> {
-    if (
-      !params ||
-      params.businessId === undefined ||
-      params.businessId === null
-    ) {
-      throw new Error(
-        "Invalid parameters: 'businessId' is required to retrieve the balance.",
-      );
+    if (!params || params.businessId === undefined || params.businessId === null) {
+      throw new Error("Invalid parameters: 'businessId' is required to retrieve the balance.");
     }
 
     const searchParams = new URLSearchParams();
@@ -221,12 +205,7 @@ export class Transfer {
 
     const endpoint = `/api/transaction-service/external/v1/transfer/balance?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<TransferBalanceData>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<TransferBalanceData>>("GET", endpoint, null, options);
   }
 
   /**
@@ -235,11 +214,11 @@ export class Transfer {
    */
   public async getTransferDetails(
     params: GetTransferDetailsParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransferRecord>> {
     if (!params || !params.transferCode) {
       throw new Error(
-        "Invalid parameters: 'transferCode' is required to retrieve transfer details.",
+        "Invalid parameters: 'transferCode' is required to retrieve transfer details."
       );
     }
 
@@ -253,12 +232,7 @@ export class Transfer {
 
     const endpoint = `/api/transaction-service/external/v1/transfer/transfer-details?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<TransferRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<TransferRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -267,7 +241,7 @@ export class Transfer {
    */
   public async submitBulkTransfer(
     payload: SubmitBulkTransferPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransferRecord>> {
     if (
       !payload ||
@@ -276,7 +250,7 @@ export class Transfer {
       !Array.isArray(payload.data)
     ) {
       throw new Error(
-        "Invalid payload: 'debitBankCode', 'debitAccountNumber', and 'data' (array) are required to submit a bulk transfer.",
+        "Invalid payload: 'debitBankCode', 'debitAccountNumber', and 'data' (array) are required to submit a bulk transfer."
       );
     }
 
@@ -284,7 +258,7 @@ export class Transfer {
       "POST",
       "/api/transaction-service/external/v1/transfer/submit-bulk-transfer",
       payload,
-      options,
+      options
     );
   }
 }

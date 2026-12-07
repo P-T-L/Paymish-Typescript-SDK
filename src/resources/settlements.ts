@@ -54,10 +54,9 @@ export class Settlements {
    */
   public async listSettlements(
     params: ListSettlementsParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SettlementRecord[]>> {
-    const queryParams =
-      params !== null && typeof params === "object" ? params : {};
+    const queryParams = params !== null && typeof params === "object" ? params : {};
 
     const searchParams = new URLSearchParams();
     const rawPage = queryParams.page;
@@ -65,11 +64,7 @@ export class Settlements {
       searchParams.append("page", String(rawPage));
     }
     const rawLimit = queryParams.limit;
-    if (
-      rawLimit !== undefined &&
-      rawLimit !== null &&
-      String(rawLimit) !== ""
-    ) {
+    if (rawLimit !== undefined && rawLimit !== null && String(rawLimit) !== "") {
       searchParams.append("limit", String(rawLimit));
     }
     if (
@@ -79,30 +74,17 @@ export class Settlements {
     ) {
       searchParams.append("status", String(queryParams.status));
     }
-    if (
-      queryParams.from !== undefined &&
-      queryParams.from !== null &&
-      queryParams.from !== ""
-    ) {
+    if (queryParams.from !== undefined && queryParams.from !== null && queryParams.from !== "") {
       searchParams.append("from", String(queryParams.from));
     }
-    if (
-      queryParams.to !== undefined &&
-      queryParams.to !== null &&
-      queryParams.to !== ""
-    ) {
+    if (queryParams.to !== undefined && queryParams.to !== null && queryParams.to !== "") {
       searchParams.append("to", String(queryParams.to));
     }
 
     const queryString = searchParams.toString();
     const endpoint = `/api/transaction-service/external/v1/settlements${queryString ? `?${queryString}` : ""}`;
 
-    return this.client.request<ApiResponse<SettlementRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SettlementRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -112,7 +94,7 @@ export class Settlements {
   public async listSettlementTransactions(
     reference: SettlementReferenceInput,
     params: ListSettlementTransactionsParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SettlementTransactionRecord[]>> {
     let settlementRef: string | undefined;
 
@@ -122,18 +104,13 @@ export class Settlements {
       settlementRef = reference;
     }
 
-    if (
-      settlementRef === undefined ||
-      settlementRef === null ||
-      settlementRef === ""
-    ) {
+    if (settlementRef === undefined || settlementRef === null || settlementRef === "") {
       throw new Error(
-        "Invalid parameter: 'reference' is required to list settlement transactions.",
+        "Invalid parameter: 'reference' is required to list settlement transactions."
       );
     }
 
-    const queryParams =
-      params !== null && typeof params === "object" ? params : {};
+    const queryParams = params !== null && typeof params === "object" ? params : {};
 
     const searchParams = new URLSearchParams();
     const rawPage = queryParams.page;
@@ -141,24 +118,20 @@ export class Settlements {
       searchParams.append("page", String(rawPage));
     }
     const rawLimit = queryParams.limit;
-    if (
-      rawLimit !== undefined &&
-      rawLimit !== null &&
-      String(rawLimit) !== ""
-    ) {
+    if (rawLimit !== undefined && rawLimit !== null && String(rawLimit) !== "") {
       searchParams.append("limit", String(rawLimit));
     }
 
     const queryString = searchParams.toString();
     const endpoint = `/api/transaction-service/external/v1/settlements/${encodeURIComponent(
-      String(settlementRef),
+      String(settlementRef)
     )}/transactions${queryString ? `?${queryString}` : ""}`;
 
     return this.client.request<ApiResponse<SettlementTransactionRecord[]>>(
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 }

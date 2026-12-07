@@ -41,8 +41,7 @@ export interface CustomerIdentifierObject {
   [key: string]: unknown;
 }
 
-export type CustomerIdentifierInput =
-  number | string | CustomerIdentifierObject;
+export type CustomerIdentifierInput = number | string | CustomerIdentifierObject;
 
 export interface CustomerRecord {
   id?: number | string;
@@ -71,7 +70,7 @@ export class Customer {
    */
   public async createCustomer(
     payload: CreateCustomerPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<CustomerRecord>> {
     if (
       !payload ||
@@ -82,7 +81,7 @@ export class Customer {
       payload.countryId == null
     ) {
       throw new Error(
-        "Invalid payload: 'email', 'firstName', 'lastName', 'phoneNumber', and 'countryId' are required fields.",
+        "Invalid payload: 'email', 'firstName', 'lastName', 'phoneNumber', and 'countryId' are required fields."
       );
     }
 
@@ -90,7 +89,7 @@ export class Customer {
       "POST",
       "/api/customer-service/external/v1/create",
       payload,
-      options,
+      options
     );
   }
 
@@ -100,19 +99,17 @@ export class Customer {
    */
   public async updateCustomer(
     payload: UpdateCustomerPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<CustomerRecord>> {
     if (!payload || !payload.customerReference) {
-      throw new Error(
-        "Invalid payload: 'customerReference' is required to update a customer.",
-      );
+      throw new Error("Invalid payload: 'customerReference' is required to update a customer.");
     }
 
     return this.client.request<ApiResponse<CustomerRecord>>(
       "PUT",
       "/api/customer-service/external/v1/customer-update",
       payload,
-      options,
+      options
     );
   }
 
@@ -122,13 +119,10 @@ export class Customer {
    */
   public async listCustomers(
     params: ListCustomersParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<CustomerRecord[]>> {
     // Merge provided params with default pagination values if omitted
-    const queryParams: Record<
-      string,
-      string | number | boolean | undefined | null
-    > = {
+    const queryParams: Record<string, string | number | boolean | undefined | null> = {
       page: 1,
       limit: 10,
       ...params,
@@ -148,12 +142,7 @@ export class Customer {
       endpoint += `?${queryString}`;
     }
 
-    return this.client.request<ApiResponse<CustomerRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<CustomerRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -162,15 +151,11 @@ export class Customer {
    */
   public async blacklistCustomer(
     payload: BlacklistCustomerPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<CustomerRecord>> {
-    if (
-      !payload ||
-      !payload.customerReference ||
-      typeof payload.isBlackListed !== "boolean"
-    ) {
+    if (!payload || !payload.customerReference || typeof payload.isBlackListed !== "boolean") {
       throw new Error(
-        "Invalid payload: 'customerReference' (string) and 'isBlackListed' (boolean) are required fields.",
+        "Invalid payload: 'customerReference' (string) and 'isBlackListed' (boolean) are required fields."
       );
     }
 
@@ -178,7 +163,7 @@ export class Customer {
       "PUT",
       "/api/customer-service/external/v1/black-listed",
       payload,
-      options,
+      options
     );
   }
 
@@ -188,13 +173,11 @@ export class Customer {
    */
   public async getCustomerById(
     identifier: CustomerIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<CustomerRecord>> {
     const rawId =
       typeof identifier === "object" && identifier !== null
-        ? (identifier.customerId ??
-          identifier.id ??
-          identifier.customerReference)
+        ? (identifier.customerId ?? identifier.id ?? identifier.customerReference)
         : identifier;
     const customerId = Number(rawId);
 
@@ -205,19 +188,12 @@ export class Customer {
       Number.isNaN(customerId) ||
       !Number.isInteger(customerId)
     ) {
-      throw new Error(
-        "Invalid parameter: 'customerId' must be a valid integer.",
-      );
+      throw new Error("Invalid parameter: 'customerId' must be a valid integer.");
     }
 
     const endpoint = `/api/customer-service/external/v1/get-customer-by-id?customerId=${customerId}`;
 
-    return this.client.request<ApiResponse<CustomerRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<CustomerRecord>>("GET", endpoint, null, options);
   }
 }
 

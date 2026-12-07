@@ -99,7 +99,7 @@ export class SplitPages {
    */
   public async createSplitPage(
     payload: CreateSplitPagePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SplitPageRecord>> {
     if (
       !payload ||
@@ -113,7 +113,7 @@ export class SplitPages {
       payload.active === null
     ) {
       throw new Error(
-        "Invalid payload: 'name', 'type', 'currency', 'integration', 'domain', and 'active' are required.",
+        "Invalid payload: 'name', 'type', 'currency', 'integration', 'domain', and 'active' are required."
       );
     }
 
@@ -148,7 +148,7 @@ export class SplitPages {
       "POST",
       "/api/transaction-service/external/v1/split-page",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -158,7 +158,7 @@ export class SplitPages {
    */
   public async getAllSplitPages(
     params: GetAllSplitPagesParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SplitPageRecord[]>> {
     if (
       !params ||
@@ -171,7 +171,7 @@ export class SplitPages {
       params.sort === ""
     ) {
       throw new Error(
-        "Invalid parameters: 'page', 'limit', and 'sort' are required to retrieve split pages.",
+        "Invalid parameters: 'page', 'limit', and 'sort' are required to retrieve split pages."
       );
     }
 
@@ -194,11 +194,7 @@ export class SplitPages {
     if (params.status !== undefined && params.status !== null) {
       searchParams.append("status", String(params.status));
     }
-    if (
-      params.splitType !== undefined &&
-      params.splitType !== null &&
-      params.splitType !== ""
-    ) {
+    if (params.splitType !== undefined && params.splitType !== null && params.splitType !== "") {
       searchParams.append("splitType", String(params.splitType));
     }
     if (params.category !== undefined && params.category !== null) {
@@ -207,12 +203,7 @@ export class SplitPages {
 
     const endpoint = `/api/transaction-service/external/v1/split-page/all?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<SplitPageRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SplitPageRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -221,7 +212,7 @@ export class SplitPages {
    */
   public async getSplitPageById(
     identifier: SplitPageIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SplitPageRecord>> {
     let splitPageId: SplitPageId | undefined;
 
@@ -231,26 +222,15 @@ export class SplitPages {
       splitPageId = identifier;
     }
 
-    if (
-      splitPageId === undefined ||
-      splitPageId === null ||
-      splitPageId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to retrieve a split page.",
-      );
+    if (splitPageId === undefined || splitPageId === null || splitPageId === "") {
+      throw new Error("Invalid parameter: 'id' is required to retrieve a split page.");
     }
 
     const endpoint = `/api/transaction-service/external/v1/split-page/${encodeURIComponent(
-      String(splitPageId),
+      String(splitPageId)
     )}`;
 
-    return this.client.request<ApiResponse<SplitPageRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SplitPageRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -260,7 +240,7 @@ export class SplitPages {
   public async updateSplitPage(
     identifier: SplitPageIdentifierInput | UpdateSplitPagePayload,
     payload?: UpdateSplitPagePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SplitPageRecord>> {
     let splitPageId: SplitPageId | undefined;
     let requestPayload: UpdateSplitPagePayload | undefined = payload;
@@ -276,21 +256,12 @@ export class SplitPages {
       if (payload === undefined) {
         requestPayload = identifier as UpdateSplitPagePayload;
       }
-    } else if (
-      typeof identifier === "number" ||
-      typeof identifier === "string"
-    ) {
+    } else if (typeof identifier === "number" || typeof identifier === "string") {
       splitPageId = identifier;
     }
 
-    if (
-      splitPageId === undefined ||
-      splitPageId === null ||
-      splitPageId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to update a split page.",
-      );
+    if (splitPageId === undefined || splitPageId === null || splitPageId === "") {
+      throw new Error("Invalid parameter: 'id' is required to update a split page.");
     }
 
     if (!requestPayload || typeof requestPayload !== "object") {
@@ -298,14 +269,14 @@ export class SplitPages {
     }
 
     const endpoint = `/api/transaction-service/external/v1/split-page/${encodeURIComponent(
-      String(splitPageId),
+      String(splitPageId)
     )}`;
 
     return this.client.request<ApiResponse<SplitPageRecord>>(
       "PUT",
       endpoint,
       requestPayload,
-      reqOptions,
+      reqOptions
     );
   }
 
@@ -315,7 +286,7 @@ export class SplitPages {
    */
   public async deleteSplitPage(
     identifier: SplitPageIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SplitPageRecord>> {
     let splitPageId: SplitPageId | undefined;
 
@@ -325,26 +296,15 @@ export class SplitPages {
       splitPageId = identifier;
     }
 
-    if (
-      splitPageId === undefined ||
-      splitPageId === null ||
-      splitPageId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to delete a split page.",
-      );
+    if (splitPageId === undefined || splitPageId === null || splitPageId === "") {
+      throw new Error("Invalid parameter: 'id' is required to delete a split page.");
     }
 
     const endpoint = `/api/transaction-service/external/v1/split-page/${encodeURIComponent(
-      String(splitPageId),
+      String(splitPageId)
     )}`;
 
-    return this.client.request<ApiResponse<SplitPageRecord>>(
-      "DELETE",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SplitPageRecord>>("DELETE", endpoint, null, options);
   }
 
   /**
@@ -354,7 +314,7 @@ export class SplitPages {
   public async addSubaccountToSplitPage(
     identifier: SplitPageIdentifierInput | SplitSubaccountActionPayload,
     payload?: SplitSubaccountActionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SplitPageRecord>> {
     let splitPageId: SplitPageId | undefined;
     let requestPayload: SplitSubaccountActionPayload | undefined = payload;
@@ -370,21 +330,12 @@ export class SplitPages {
       if (payload === undefined) {
         requestPayload = identifier as SplitSubaccountActionPayload;
       }
-    } else if (
-      typeof identifier === "number" ||
-      typeof identifier === "string"
-    ) {
+    } else if (typeof identifier === "number" || typeof identifier === "string") {
       splitPageId = identifier;
     }
 
-    if (
-      splitPageId === undefined ||
-      splitPageId === null ||
-      splitPageId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to add a subaccount to a split page.",
-      );
+    if (splitPageId === undefined || splitPageId === null || splitPageId === "") {
+      throw new Error("Invalid parameter: 'id' is required to add a subaccount to a split page.");
     }
 
     if (
@@ -393,13 +344,11 @@ export class SplitPages {
       requestPayload.share === null ||
       !requestPayload.sub_account_id
     ) {
-      throw new Error(
-        "Invalid payload: 'share' and 'sub_account_id' are required.",
-      );
+      throw new Error("Invalid payload: 'share' and 'sub_account_id' are required.");
     }
 
     const endpoint = `/api/transaction-service/external/v1/split-page/${encodeURIComponent(
-      String(splitPageId),
+      String(splitPageId)
     )}/subaccount/add`;
 
     return this.client.request<ApiResponse<SplitPageRecord>>(
@@ -409,7 +358,7 @@ export class SplitPages {
         share: requestPayload.share,
         sub_account_id: requestPayload.sub_account_id,
       },
-      reqOptions,
+      reqOptions
     );
   }
 
@@ -420,7 +369,7 @@ export class SplitPages {
   public async updateSubaccountInSplitPage(
     identifier: SplitPageIdentifierInput | SplitSubaccountActionPayload,
     payload?: SplitSubaccountActionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SplitPageRecord>> {
     let splitPageId: SplitPageId | undefined;
     let requestPayload: SplitSubaccountActionPayload | undefined = payload;
@@ -436,20 +385,13 @@ export class SplitPages {
       if (payload === undefined) {
         requestPayload = identifier as SplitSubaccountActionPayload;
       }
-    } else if (
-      typeof identifier === "number" ||
-      typeof identifier === "string"
-    ) {
+    } else if (typeof identifier === "number" || typeof identifier === "string") {
       splitPageId = identifier;
     }
 
-    if (
-      splitPageId === undefined ||
-      splitPageId === null ||
-      splitPageId === ""
-    ) {
+    if (splitPageId === undefined || splitPageId === null || splitPageId === "") {
       throw new Error(
-        "Invalid parameter: 'id' is required to update a subaccount in a split page.",
+        "Invalid parameter: 'id' is required to update a subaccount in a split page."
       );
     }
 
@@ -459,20 +401,18 @@ export class SplitPages {
       requestPayload.share === null ||
       !requestPayload.sub_account_id
     ) {
-      throw new Error(
-        "Invalid payload: 'share' and 'sub_account_id' are required.",
-      );
+      throw new Error("Invalid payload: 'share' and 'sub_account_id' are required.");
     }
 
     const endpoint = `/api/transaction-service/external/v1/split-page/${encodeURIComponent(
-      String(splitPageId),
+      String(splitPageId)
     )}/subaccount/update`;
 
     return this.client.request<ApiResponse<SplitPageRecord>>(
       "PUT",
       endpoint,
       requestPayload,
-      reqOptions,
+      reqOptions
     );
   }
 
@@ -482,7 +422,7 @@ export class SplitPages {
    */
   public async deleteSubaccountFromSplitPage(
     identifier: SplitPageIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SplitPageRecord>> {
     let splitPageId: SplitPageId | undefined;
 
@@ -492,26 +432,17 @@ export class SplitPages {
       splitPageId = identifier;
     }
 
-    if (
-      splitPageId === undefined ||
-      splitPageId === null ||
-      splitPageId === ""
-    ) {
+    if (splitPageId === undefined || splitPageId === null || splitPageId === "") {
       throw new Error(
-        "Invalid parameter: 'id' is required to delete a subaccount from a split page.",
+        "Invalid parameter: 'id' is required to delete a subaccount from a split page."
       );
     }
 
     const endpoint = `/api/transaction-service/external/v1/split-page/${encodeURIComponent(
-      String(splitPageId),
+      String(splitPageId)
     )}/subaccount/delete`;
 
-    return this.client.request<ApiResponse<SplitPageRecord>>(
-      "DELETE",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SplitPageRecord>>("DELETE", endpoint, null, options);
   }
 }
 

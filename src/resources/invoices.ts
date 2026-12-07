@@ -50,7 +50,7 @@ export class Invoices {
    */
   public async createInvoice(
     payload: CreateInvoicePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<InvoiceRecord>> {
     if (
       !payload ||
@@ -59,7 +59,7 @@ export class Invoices {
       payload.amount === null
     ) {
       throw new Error(
-        "Invalid payload: 'customerEmail' and 'amount' are required to create an invoice.",
+        "Invalid payload: 'customerEmail' and 'amount' are required to create an invoice."
       );
     }
 
@@ -67,7 +67,7 @@ export class Invoices {
       "POST",
       "/api/payment-service/external/v1/invoices",
       payload,
-      options,
+      options
     );
   }
 
@@ -77,7 +77,7 @@ export class Invoices {
    */
   public async listInvoices(
     params: ListInvoicesParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<InvoiceRecord[]>> {
     const queryParams = new URLSearchParams();
 
@@ -105,12 +105,7 @@ export class Invoices {
       ? `/api/payment-service/external/v1/invoices?${queryString}`
       : "/api/payment-service/external/v1/invoices";
 
-    return this.client.request<ApiResponse<InvoiceRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<InvoiceRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -119,7 +114,7 @@ export class Invoices {
    */
   public async getInvoiceById(
     invoiceId: InvoiceIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<InvoiceRecord>> {
     const id =
       typeof invoiceId === "object" && invoiceId !== null
@@ -127,16 +122,14 @@ export class Invoices {
         : invoiceId;
 
     if (!id && id !== 0) {
-      throw new Error(
-        "Invalid parameter: 'invoiceId' is required to retrieve invoice details.",
-      );
+      throw new Error("Invalid parameter: 'invoiceId' is required to retrieve invoice details.");
     }
 
     return this.client.request<ApiResponse<InvoiceRecord>>(
       "GET",
       `/api/payment-service/external/v1/invoices/${id}`,
       null,
-      options,
+      options
     );
   }
 }

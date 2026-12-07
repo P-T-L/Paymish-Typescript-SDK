@@ -48,15 +48,11 @@ export class Transactions {
    */
   public async verifyTransaction(
     reference: string,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord>> {
-    if (
-      !reference ||
-      typeof reference !== "string" ||
-      reference.trim() === ""
-    ) {
+    if (!reference || typeof reference !== "string" || reference.trim() === "") {
       throw new Error(
-        "Invalid parameter: 'reference' is required as a non-empty string to verify a transaction.",
+        "Invalid parameter: 'reference' is required as a non-empty string to verify a transaction."
       );
     }
 
@@ -64,7 +60,7 @@ export class Transactions {
       "GET",
       `/api/transaction-service/external/v1/verify/${encodeURIComponent(reference)}`,
       null,
-      options,
+      options
     );
   }
 
@@ -74,7 +70,7 @@ export class Transactions {
    */
   public async getTransactionStatistics(
     params: TransactionQueryParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionStatistics>> {
     const searchParams = new URLSearchParams();
 
@@ -91,12 +87,7 @@ export class Transactions {
       queryString ? `?${queryString}` : ""
     }`;
 
-    return this.client.request<ApiResponse<TransactionStatistics>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<TransactionStatistics>>("GET", endpoint, null, options);
   }
 
   /**
@@ -105,7 +96,7 @@ export class Transactions {
    */
   public async exportTransactionsCsv(
     params: TransactionQueryParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<string | Record<string, unknown>>> {
     const searchParams = new URLSearchParams();
 
@@ -126,7 +117,7 @@ export class Transactions {
       "GET",
       endpoint,
       null,
-      options,
+      options
     );
   }
 
@@ -136,7 +127,7 @@ export class Transactions {
    */
   public async listPayPlusBanks(
     params: TransactionQueryParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PayPlusBankItem[]>> {
     const searchParams = new URLSearchParams();
 
@@ -153,12 +144,7 @@ export class Transactions {
       queryString ? `?${queryString}` : ""
     }`;
 
-    return this.client.request<ApiResponse<PayPlusBankItem[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<PayPlusBankItem[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -167,23 +153,16 @@ export class Transactions {
    */
   public async fetchTransaction(
     id: TransactionId,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<TransactionRecord>> {
     if (id === undefined || id === null || String(id) === "") {
-      throw new Error(
-        "Invalid parameter: 'id' is required to fetch a transaction.",
-      );
+      throw new Error("Invalid parameter: 'id' is required to fetch a transaction.");
     }
 
     const encodedId = encodeURIComponent(String(id).trim());
     const endpoint = `/api/transaction-service/external/v1/fetch/${encodedId}`;
 
-    return this.client.request<ApiResponse<TransactionRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<TransactionRecord>>("GET", endpoint, null, options);
   }
 }
 

@@ -38,21 +38,19 @@ export class Business {
    */
   public async changeMode(
     payload: ChangeBusinessModeInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<BusinessProfile>> {
     const isLive = typeof payload === "boolean" ? payload : payload?.isLive;
 
     if (typeof isLive !== "boolean") {
-      throw new Error(
-        "Invalid payload: 'isLive' must be a boolean value (true or false).",
-      );
+      throw new Error("Invalid payload: 'isLive' must be a boolean value (true or false).");
     }
 
     return this.client.request<ApiResponse<BusinessProfile>>(
       "POST",
       "/api/user-service/external/v1/change-business-mode",
       { isLive },
-      options,
+      options
     );
   }
 
@@ -60,14 +58,12 @@ export class Business {
    * Retrieves full details for the authenticated business profile
    * GET /api/user-service/external/v1/get-business-detail
    */
-  public async getDetails(
-    options: RequestOptions = {},
-  ): Promise<ApiResponse<BusinessProfile>> {
+  public async getDetails(options: RequestOptions = {}): Promise<ApiResponse<BusinessProfile>> {
     return this.client.request<ApiResponse<BusinessProfile>>(
       "GET",
       "/api/user-service/external/v1/get-business-detail",
       null,
-      options,
+      options
     );
   }
 
@@ -77,7 +73,7 @@ export class Business {
    */
   public async createBusiness(
     payload: CreateBusinessPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<BusinessProfile>> {
     if (
       !payload ||
@@ -86,7 +82,7 @@ export class Business {
       payload.businessCategory == null
     ) {
       throw new Error(
-        "Invalid payload: 'countryId', 'businessName', and 'businessCategory' are required.",
+        "Invalid payload: 'countryId', 'businessName', and 'businessCategory' are required."
       );
     }
 
@@ -94,7 +90,7 @@ export class Business {
       "POST",
       "/api/user-service/external/v1/add-new-business",
       payload,
-      options,
+      options
     );
   }
 
@@ -103,13 +99,13 @@ export class Business {
    * GET /api/user-service/external/v1/business-list
    */
   public async listBusinesses(
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<BusinessProfile[]>> {
     return this.client.request<ApiResponse<BusinessProfile[]>>(
       "GET",
       "/api/user-service/external/v1/business-list",
       null,
-      options,
+      options
     );
   }
 }

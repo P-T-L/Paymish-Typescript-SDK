@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { PaymishError } from "./errors.js";
 
-export type HttpMethod =
-  "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | (string & {});
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | (string & {});
 
 export interface RequestOptions {
   headers?: Record<string, string>;
@@ -54,7 +53,7 @@ export class HttpClient {
       // Enforce HTTP/HTTPS protocols (blocks file://, ftp://, gopher://, etc.)
       if (!["http:", "https:"].includes(parsedUrl.protocol)) {
         throw new Error(
-          `Invalid baseUrl protocol "${parsedUrl.protocol}". Only "http:" and "https:" are allowed.`,
+          `Invalid baseUrl protocol "${parsedUrl.protocol}". Only "http:" and "https:" are allowed.`
         );
       }
 
@@ -71,12 +70,9 @@ export class HttpClient {
         throw error;
       }
 
-      throw new Error(
-        `Invalid baseUrl provided: "${urlString}". Must be a valid URL.`,
-        {
-          cause: error,
-        },
-      );
+      throw new Error(`Invalid baseUrl provided: "${urlString}". Must be a valid URL.`, {
+        cause: error,
+      });
     }
   }
 
@@ -95,16 +91,14 @@ export class HttpClient {
     endpoint: string,
     body: unknown = null,
     options: RequestOptions | Record<string, string> = {},
-    customTimeout: number | null = null,
+    customTimeout: number | null = null
   ): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
 
     // Handle case where positional parameter 'options' is passed purely as a headers object
     const optionsObj = (options || {}) as RequestOptions;
     const isPlainHeadersObj =
-      !optionsObj.idempotencyKey &&
-      !optionsObj.headers &&
-      !optionsObj.customTimeout;
+      !optionsObj.idempotencyKey && !optionsObj.headers && !optionsObj.customTimeout;
 
     const rawHeaders: Record<string, unknown> = isPlainHeadersObj
       ? { ...(optionsObj as Record<string, unknown>) }
@@ -124,16 +118,12 @@ export class HttpClient {
       optionsObj.idempotencyKey ||
       requestHeaders["Idempotency-Key"] ||
       requestHeaders["idempotency-key"];
-    const isStateChanging = ["POST", "PUT", "PATCH"].includes(
-      method.toUpperCase(),
-    );
+    const isStateChanging = ["POST", "PUT", "PATCH"].includes(method.toUpperCase());
     const idempotencyKey =
-      explicitIdempotencyKey ||
-      (isStateChanging ? `sdk_auto_${randomUUID()}` : null);
+      explicitIdempotencyKey || (isStateChanging ? `sdk_auto_${randomUUID()}` : null);
 
     // Check if the body is a FormData instance (for multipart file uploads)
-    const isFormData =
-      typeof FormData !== "undefined" && body instanceof FormData;
+    const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
 
     // Prepare Base Headers (omit Content-Type for FormData)
     const finalHeaders: Record<string, string> = {
@@ -186,7 +176,7 @@ export class HttpClient {
             `HTML or Non-JSON response received from server (${response.status} ${response.statusText})`,
             response.status,
             { rawResponseBody: rawText.slice(0, 500) },
-            body,
+            body
           );
         }
 
@@ -205,15 +195,14 @@ export class HttpClient {
               : "An error occurred during the request",
             response.status,
             data.errors ?? null,
-            body,
+            body
           );
         }
 
         return data as T;
       } catch (error) {
         const err = error as { name?: string };
-        const isTimeout =
-          err?.name === "TimeoutError" || err?.name === "AbortError";
+        const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
 
         // Retry network timeouts if attempts remaining
         if (isTimeout && attempt <= this.maxRetries) {
@@ -227,7 +216,7 @@ export class HttpClient {
             `Request timed out after ${timeoutMs} ms`,
             408,
             { timeout: true },
-            body,
+            body
           );
         }
 
@@ -235,12 +224,7 @@ export class HttpClient {
       }
     }
 
-    throw new PaymishError(
-      `Request failed after ${this.maxRetries + 1} attempts`,
-      500,
-      null,
-      body,
-    );
+    throw new PaymishError(`Request failed after ${this.maxRetries + 1} attempts`, 500, null, body);
   }
 }
 

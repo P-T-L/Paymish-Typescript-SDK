@@ -2,10 +2,8 @@ import HttpClient, { type RequestOptions } from "../client.js";
 import type { ApiResponse } from "./auth.js";
 
 export type ProductId = string | number;
-export type ProductUploadFile =
-  Blob | File | NodeJS.ReadableStream | string | unknown;
-export type ProductComparisonOperator =
-  "moreThan" | "lessThan" | "equals" | string;
+export type ProductUploadFile = Blob | File | NodeJS.ReadableStream | string | unknown;
+export type ProductComparisonOperator = "moreThan" | "lessThan" | "equals" | string;
 
 export interface ProductIdentifierObject {
   productId?: ProductId;
@@ -237,7 +235,7 @@ export class Products {
    */
   public async createProduct(
     payload: CreateProductPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductRecord>> {
     if (
       !payload ||
@@ -254,7 +252,7 @@ export class Products {
       payload.isPhysical === null
     ) {
       throw new Error(
-        "Invalid payload: 'businessId', 'productName', 'productDescription', 'productPrice', 'quantityType', 'quantityStock', and 'isPhysical' are required.",
+        "Invalid payload: 'businessId', 'productName', 'productDescription', 'productPrice', 'quantityType', 'quantityStock', and 'isPhysical' are required."
       );
     }
 
@@ -272,7 +270,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/create-product",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -282,15 +280,11 @@ export class Products {
    */
   public async getProducts(
     params: GetProductsParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductRecord[]>> {
     let endpoint = "/api/payment-service/external/v1/products/get-products";
 
-    if (
-      params &&
-      typeof params === "object" &&
-      Object.keys(params).length > 0
-    ) {
+    if (params && typeof params === "object" && Object.keys(params).length > 0) {
       const searchParams = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {
         if (value !== undefined && value !== null && value !== "") {
@@ -303,12 +297,7 @@ export class Products {
       }
     }
 
-    return this.client.request<ApiResponse<ProductRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<ProductRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -317,34 +306,24 @@ export class Products {
    */
   public async getProductDetails(
     identifier: ProductIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductRecord>> {
     let productId: ProductId | undefined;
 
     if (identifier !== null && typeof identifier === "object") {
-      productId =
-        identifier.productId !== undefined
-          ? identifier.productId
-          : identifier.id;
+      productId = identifier.productId !== undefined ? identifier.productId : identifier.id;
     } else {
       productId = identifier;
     }
 
     if (productId === undefined || productId === null || productId === "") {
-      throw new Error(
-        "Invalid parameter: 'productId' is required to retrieve product details.",
-      );
+      throw new Error("Invalid parameter: 'productId' is required to retrieve product details.");
     }
 
     const searchParams = new URLSearchParams({ productId: String(productId) });
     const endpoint = `/api/payment-service/external/v1/products/get-product-details?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<ProductRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<ProductRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -353,7 +332,7 @@ export class Products {
    */
   public async deleteProduct(
     payload: ProductStatusActionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductRecord>> {
     if (
       !payload ||
@@ -362,9 +341,7 @@ export class Products {
       payload.status === undefined ||
       payload.status === null
     ) {
-      throw new Error(
-        "Invalid payload: 'productId' and 'status' are required.",
-      );
+      throw new Error("Invalid payload: 'productId' and 'status' are required.");
     }
 
     const requestPayload: ProductStatusActionPayload = {
@@ -376,7 +353,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/delete-product",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -386,7 +363,7 @@ export class Products {
    */
   public async archiveProduct(
     payload: ProductStatusActionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductRecord>> {
     if (
       !payload ||
@@ -395,9 +372,7 @@ export class Products {
       payload.status === undefined ||
       payload.status === null
     ) {
-      throw new Error(
-        "Invalid payload: 'productId' and 'status' are required.",
-      );
+      throw new Error("Invalid payload: 'productId' and 'status' are required.");
     }
 
     const requestPayload: ProductStatusActionPayload = {
@@ -409,7 +384,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/archive-product",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -419,7 +394,7 @@ export class Products {
    */
   public async updateProductDetails(
     payload: UpdateProductDetailsPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductRecord>> {
     if (
       !payload ||
@@ -450,7 +425,7 @@ export class Products {
       payload.isActive === null
     ) {
       throw new Error(
-        "Invalid payload: 'productId', 'productName', 'productDescription', 'productPrice', 'quantityType', 'quantityStock', 'minOrder', 'maxOrder', 'lowStockAlert', 'notifyStock', 'shareableUrl', 'productBackgroundColor', 'deliveryAddress', 'deliveryNote', 'redirectAfterPaymentLink', 'successMessage', 'sendNotification', and 'isActive' are required.",
+        "Invalid payload: 'productId', 'productName', 'productDescription', 'productPrice', 'quantityType', 'quantityStock', 'minOrder', 'maxOrder', 'lowStockAlert', 'notifyStock', 'shareableUrl', 'productBackgroundColor', 'deliveryAddress', 'deliveryNote', 'redirectAfterPaymentLink', 'successMessage', 'sendNotification', and 'isActive' are required."
       );
     }
 
@@ -479,7 +454,7 @@ export class Products {
       "PUT",
       "/api/payment-service/external/v1/products/update-product-details",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -489,7 +464,7 @@ export class Products {
    */
   public async productUploadMedia(
     payload: ProductFileUploadInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductMediaRecord>> {
     let requestBody: FormData | ProductFileUploadObjectPayload = payload;
 
@@ -501,9 +476,7 @@ export class Products {
         payload.media === undefined ||
         payload.media === null
       ) {
-        throw new Error(
-          "Invalid payload: 'productId' and 'media' are required.",
-        );
+        throw new Error("Invalid payload: 'productId' and 'media' are required.");
       }
 
       const formData = new FormData();
@@ -516,7 +489,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/product-upload-media",
       requestBody,
-      options,
+      options
     );
   }
 
@@ -526,34 +499,24 @@ export class Products {
    */
   public async getProductMedia(
     identifier: ProductIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductMediaRecord[]>> {
     let productId: ProductId | undefined;
 
     if (identifier !== null && typeof identifier === "object") {
-      productId =
-        identifier.productId !== undefined
-          ? identifier.productId
-          : identifier.id;
+      productId = identifier.productId !== undefined ? identifier.productId : identifier.id;
     } else {
       productId = identifier;
     }
 
     if (productId === undefined || productId === null || productId === "") {
-      throw new Error(
-        "Invalid parameter: 'productId' is required to retrieve product media.",
-      );
+      throw new Error("Invalid parameter: 'productId' is required to retrieve product media.");
     }
 
     const searchParams = new URLSearchParams({ productId: String(productId) });
     const endpoint = `/api/payment-service/external/v1/products/get-product-media?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<ProductMediaRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<ProductMediaRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -562,7 +525,7 @@ export class Products {
    */
   public async deleteProductMedia(
     payload: DeleteProductMediaPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductMediaRecord>> {
     if (
       !payload ||
@@ -583,7 +546,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/delete-product-media",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -593,34 +556,26 @@ export class Products {
    */
   public async getProductInventoryDetails(
     identifier: ProductIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductInventoryRecord>> {
     let productId: ProductId | undefined;
 
     if (identifier !== null && typeof identifier === "object") {
-      productId =
-        identifier.productId !== undefined
-          ? identifier.productId
-          : identifier.id;
+      productId = identifier.productId !== undefined ? identifier.productId : identifier.id;
     } else {
       productId = identifier;
     }
 
     if (productId === undefined || productId === null || productId === "") {
       throw new Error(
-        "Invalid parameter: 'productId' is required to retrieve product inventory details.",
+        "Invalid parameter: 'productId' is required to retrieve product inventory details."
       );
     }
 
     const searchParams = new URLSearchParams({ productId: String(productId) });
     const endpoint = `/api/payment-service/external/v1/products/get-product-inventory-details?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<ProductInventoryRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<ProductInventoryRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -629,7 +584,7 @@ export class Products {
    */
   public async addDigitalDownloadFiles(
     payload: ProductFileUploadInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductMediaRecord>> {
     let requestBody: FormData | ProductFileUploadObjectPayload = payload;
 
@@ -641,9 +596,7 @@ export class Products {
         payload.media === undefined ||
         payload.media === null
       ) {
-        throw new Error(
-          "Invalid payload: 'productId' and 'media' are required.",
-        );
+        throw new Error("Invalid payload: 'productId' and 'media' are required.");
       }
 
       const formData = new FormData();
@@ -656,7 +609,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/add-digital-download-files",
       requestBody,
-      options,
+      options
     );
   }
 
@@ -666,34 +619,26 @@ export class Products {
    */
   public async getDigitalDownloadFiles(
     identifier: ProductIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductMediaRecord[]>> {
     let productId: ProductId | undefined;
 
     if (identifier !== null && typeof identifier === "object") {
-      productId =
-        identifier.productId !== undefined
-          ? identifier.productId
-          : identifier.id;
+      productId = identifier.productId !== undefined ? identifier.productId : identifier.id;
     } else {
       productId = identifier;
     }
 
     if (productId === undefined || productId === null || productId === "") {
       throw new Error(
-        "Invalid parameter: 'productId' is required to retrieve digital download files.",
+        "Invalid parameter: 'productId' is required to retrieve digital download files."
       );
     }
 
     const searchParams = new URLSearchParams({ productId: String(productId) });
     const endpoint = `/api/payment-service/external/v1/products/get-digital-download-files?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<ProductMediaRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<ProductMediaRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -702,16 +647,11 @@ export class Products {
    */
   public async renameDigitalDownloadFiles(
     payload: RenameDigitalDownloadFilePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductMediaRecord>> {
-    if (
-      !payload ||
-      !payload.productId ||
-      !payload.digitalDownloadFileId ||
-      !payload.fileName
-    ) {
+    if (!payload || !payload.productId || !payload.digitalDownloadFileId || !payload.fileName) {
       throw new Error(
-        "Invalid payload: 'productId', 'digitalDownloadFileId', and 'fileName' are required.",
+        "Invalid payload: 'productId', 'digitalDownloadFileId', and 'fileName' are required."
       );
     }
 
@@ -725,7 +665,7 @@ export class Products {
       "PUT",
       "/api/payment-service/external/v1/products/rename-digital-download-files",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -735,7 +675,7 @@ export class Products {
    */
   public async deleteDigitalDownloadFiles(
     payload: DeleteDigitalDownloadFilePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductMediaRecord>> {
     if (
       !payload ||
@@ -745,7 +685,7 @@ export class Products {
       payload.status === null
     ) {
       throw new Error(
-        "Invalid payload: 'productId', 'digitalDownloadFileId', and 'status' are required.",
+        "Invalid payload: 'productId', 'digitalDownloadFileId', and 'status' are required."
       );
     }
 
@@ -759,7 +699,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/delete-digital-download-files",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -769,7 +709,7 @@ export class Products {
    */
   public async setDownloadLinkExpiry(
     payload: SetDownloadLinkExpiryPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ProductRecord>> {
     if (
       !payload ||
@@ -779,7 +719,7 @@ export class Products {
       !payload.downloadLinkExpiryDuration
     ) {
       throw new Error(
-        "Invalid payload: 'productId', 'isDownloadLinkExpiry', and 'downloadLinkExpiryDuration' are required.",
+        "Invalid payload: 'productId', 'isDownloadLinkExpiry', and 'downloadLinkExpiryDuration' are required."
       );
     }
 
@@ -793,7 +733,7 @@ export class Products {
       "PUT",
       "/api/payment-service/external/v1/products/set-download-link-expiry",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -803,12 +743,10 @@ export class Products {
    */
   public async addDeliveryFees(
     payload: AddDeliveryFeesPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DeliveryFeeRecord>> {
     if (!payload || !payload.productId || !payload.location || !payload.fees) {
-      throw new Error(
-        "Invalid payload: 'productId', 'location', and 'fees' are required.",
-      );
+      throw new Error("Invalid payload: 'productId', 'location', and 'fees' are required.");
     }
 
     const requestPayload: AddDeliveryFeesPayload = {
@@ -821,7 +759,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/add-delivery-fees",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -831,34 +769,24 @@ export class Products {
    */
   public async getDeliveryFees(
     identifier: ProductIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DeliveryFeeRecord[]>> {
     let productId: ProductId | undefined;
 
     if (identifier !== null && typeof identifier === "object") {
-      productId =
-        identifier.productId !== undefined
-          ? identifier.productId
-          : identifier.id;
+      productId = identifier.productId !== undefined ? identifier.productId : identifier.id;
     } else {
       productId = identifier;
     }
 
     if (productId === undefined || productId === null || productId === "") {
-      throw new Error(
-        "Invalid parameter: 'productId' is required to retrieve delivery fees.",
-      );
+      throw new Error("Invalid parameter: 'productId' is required to retrieve delivery fees.");
     }
 
     const searchParams = new URLSearchParams({ productId: String(productId) });
     const endpoint = `/api/payment-service/external/v1/products/get-delivery-fees?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<DeliveryFeeRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<DeliveryFeeRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -867,7 +795,7 @@ export class Products {
    */
   public async updateDeliveryFees(
     payload: UpdateDeliveryFeesPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DeliveryFeeRecord>> {
     if (
       !payload ||
@@ -877,7 +805,7 @@ export class Products {
       !payload.fees
     ) {
       throw new Error(
-        "Invalid payload: 'productId', 'deliveryFeesId', 'location', and 'fees' are required.",
+        "Invalid payload: 'productId', 'deliveryFeesId', 'location', and 'fees' are required."
       );
     }
 
@@ -892,7 +820,7 @@ export class Products {
       "PUT",
       "/api/payment-service/external/v1/products/update-delivery-fees",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -902,7 +830,7 @@ export class Products {
    */
   public async deleteDeliveryFees(
     payload: DeleteDeliveryFeesPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DeliveryFeeRecord>> {
     if (
       !payload ||
@@ -911,9 +839,7 @@ export class Products {
       payload.status === undefined ||
       payload.status === null
     ) {
-      throw new Error(
-        "Invalid payload: 'productId', 'deliveryFeesId', and 'status' are required.",
-      );
+      throw new Error("Invalid payload: 'productId', 'deliveryFeesId', and 'status' are required.");
     }
 
     const requestPayload: DeleteDeliveryFeesPayload = {
@@ -926,7 +852,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/delete-delivery-fees",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -936,7 +862,7 @@ export class Products {
    */
   public async slugExist(
     payload: SlugCheckInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<Record<string, unknown>>> {
     let slug: string | undefined;
 
@@ -958,7 +884,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/slugExist",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -968,7 +894,7 @@ export class Products {
    */
   public async addDiscountCode(
     payload: AddDiscountCodePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DiscountCodeRecord>> {
     if (
       !payload ||
@@ -977,9 +903,7 @@ export class Products {
       payload.value === null ||
       !payload.discounttype
     ) {
-      throw new Error(
-        "Invalid payload: 'code', 'value', and 'discounttype' are required.",
-      );
+      throw new Error("Invalid payload: 'code', 'value', and 'discounttype' are required.");
     }
 
     const requestPayload: AddDiscountCodePayload = {
@@ -1004,7 +928,7 @@ export class Products {
       "POST",
       "/api/payment-service/external/v1/products/add-discount-code",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -1014,10 +938,9 @@ export class Products {
    */
   public async getDiscountCodes(
     params: GetDiscountCodesParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DiscountCodeRecord[]>> {
-    const queryParams =
-      params !== null && typeof params === "object" ? params : {};
+    const queryParams = params !== null && typeof params === "object" ? params : {};
 
     const searchParams = new URLSearchParams();
     if (
@@ -1027,23 +950,14 @@ export class Products {
     ) {
       searchParams.append("productId", String(queryParams.productId));
     }
-    if (
-      queryParams.code !== undefined &&
-      queryParams.code !== null &&
-      queryParams.code !== ""
-    ) {
+    if (queryParams.code !== undefined && queryParams.code !== null && queryParams.code !== "") {
       searchParams.append("code", String(queryParams.code));
     }
 
     const queryString = searchParams.toString();
     const endpoint = `/api/payment-service/external/v1/products/get-discount-codes${queryString ? `?${queryString}` : ""}`;
 
-    return this.client.request<ApiResponse<DiscountCodeRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<DiscountCodeRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -1052,16 +966,15 @@ export class Products {
    */
   public async updateDiscountCodeDetails(
     payload: UpdateDiscountCodeDetailsPayload = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DiscountCodeRecord>> {
-    const requestPayload =
-      payload !== null && typeof payload === "object" ? payload : {};
+    const requestPayload = payload !== null && typeof payload === "object" ? payload : {};
 
     return this.client.request<ApiResponse<DiscountCodeRecord>>(
       "PUT",
       "/api/payment-service/external/v1/products/update-discount-code-details",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -1071,18 +984,14 @@ export class Products {
    */
   public async verifyDiscountCode(
     payload: VerifyDiscountCodePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DiscountCodeRecord>> {
     if (!payload || !payload.code) {
       throw new Error("Invalid payload: 'code' is required.");
     }
 
     const queryParams = new URLSearchParams();
-    if (
-      payload.productId !== undefined &&
-      payload.productId !== null &&
-      payload.productId !== ""
-    ) {
+    if (payload.productId !== undefined && payload.productId !== null && payload.productId !== "") {
       queryParams.append("productId", String(payload.productId));
     }
 
@@ -1097,7 +1006,7 @@ export class Products {
       "POST",
       endpoint,
       requestPayload,
-      options,
+      options
     );
   }
 }

@@ -83,7 +83,7 @@ export class Utility {
    */
   public async fetchBillerGroups(
     params: UtilityQueryParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<BillerGroupRecord[]>> {
     const searchParams = new URLSearchParams();
 
@@ -100,12 +100,7 @@ export class Utility {
       queryString ? `?${queryString}` : ""
     }`;
 
-    return this.client.request<ApiResponse<BillerGroupRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<BillerGroupRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -114,23 +109,16 @@ export class Utility {
    */
   public async fetchBillersByGroupId(
     groupId: UtilityEntityId,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<BillerRecord[]>> {
     if (groupId === undefined || groupId === null || String(groupId) === "") {
-      throw new Error(
-        "Invalid parameter: 'groupId' is required to fetch billers by group ID.",
-      );
+      throw new Error("Invalid parameter: 'groupId' is required to fetch billers by group ID.");
     }
 
     const encodedGroupId = encodeURIComponent(String(groupId).trim());
     const endpoint = `/api/payment-service/external/v1/utility/billers/group/${encodedGroupId}`;
 
-    return this.client.request<ApiResponse<BillerRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<BillerRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -139,27 +127,16 @@ export class Utility {
    */
   public async fetchPackagesByBillerId(
     billerId: UtilityEntityId,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<UtilityPackageRecord[]>> {
-    if (
-      billerId === undefined ||
-      billerId === null ||
-      String(billerId) === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'billerId' is required to fetch packages by biller ID.",
-      );
+    if (billerId === undefined || billerId === null || String(billerId) === "") {
+      throw new Error("Invalid parameter: 'billerId' is required to fetch packages by biller ID.");
     }
 
     const encodedBillerId = encodeURIComponent(String(billerId).trim());
     const endpoint = `/api/payment-service/external/v1/utility/packages/biller/${encodedBillerId}`;
 
-    return this.client.request<ApiResponse<UtilityPackageRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<UtilityPackageRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -168,19 +145,17 @@ export class Utility {
    */
   public async customerLookup(
     payload: UtilityCustomerLookupPayload = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<UtilityCustomerLookupResult>> {
     if (!payload || typeof payload !== "object") {
-      throw new Error(
-        "Invalid payload: payload object is required for customer lookup.",
-      );
+      throw new Error("Invalid payload: payload object is required for customer lookup.");
     }
 
     return this.client.request<ApiResponse<UtilityCustomerLookupResult>>(
       "POST",
       "/api/payment-service/external/v1/utility/transactions/customer-lookup",
       payload,
-      options,
+      options
     );
   }
 
@@ -190,19 +165,17 @@ export class Utility {
    */
   public async processPayment(
     payload: ProcessUtilityPaymentPayload = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<UtilityPaymentRecord>> {
     if (!payload || typeof payload !== "object") {
-      throw new Error(
-        "Invalid payload: payload object is required to process payment.",
-      );
+      throw new Error("Invalid payload: payload object is required to process payment.");
     }
 
     return this.client.request<ApiResponse<UtilityPaymentRecord>>(
       "POST",
       "/api/payment-service/external/v1/utility/transactions/process-payment",
       payload,
-      options,
+      options
     );
   }
 
@@ -212,11 +185,11 @@ export class Utility {
    */
   public async paymentLookup(
     params: UtilityPaymentLookupParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<UtilityPaymentRecord>> {
     if (!params || !params.paymentReference) {
       throw new Error(
-        "Invalid parameters: 'paymentReference' is required to perform payment lookup.",
+        "Invalid parameters: 'paymentReference' is required to perform payment lookup."
       );
     }
 
@@ -230,12 +203,7 @@ export class Utility {
 
     const endpoint = `/api/payment-service/external/v1/utility/transactions/payment-lookup?${searchParams.toString()}`;
 
-    return this.client.request<ApiResponse<UtilityPaymentRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<UtilityPaymentRecord>>("GET", endpoint, null, options);
   }
 }
 

@@ -35,14 +35,12 @@ export class Banks {
    * Retrieves the list of banks supported by Paymish.
    * GET /api/transaction-service/external/v1/bank
    */
-  public async list(
-    options: RequestOptions = {},
-  ): Promise<ApiResponse<BankItem[]>> {
+  public async list(options: RequestOptions = {}): Promise<ApiResponse<BankItem[]>> {
     return this.client.request<ApiResponse<BankItem[]>>(
       "GET",
       "/api/transaction-service/external/v1/bank",
       null,
-      options,
+      options
     );
   }
 
@@ -52,11 +50,11 @@ export class Banks {
    */
   public async resolveAccount(
     params: ResolveAccountParams,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<ResolvedAccountData>> {
     if (!params || !params.account_number || !params.bank_code) {
       throw new Error(
-        "Invalid parameters: Both 'account_number' and 'bank_code' are required to resolve an account.",
+        "Invalid parameters: Both 'account_number' and 'bank_code' are required to resolve an account."
       );
     }
 
@@ -69,7 +67,7 @@ export class Banks {
       "GET",
       `/api/transaction-service/external/v1/bank/resolve?${queryParams}`,
       null,
-      options,
+      options
     );
   }
 }

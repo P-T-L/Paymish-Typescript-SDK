@@ -95,7 +95,7 @@ export class Plans {
    */
   public async createPlan(
     payload: CreatePlanPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PlanRecord>> {
     if (
       !payload ||
@@ -112,7 +112,7 @@ export class Plans {
       payload.isSubscriptionPageForThisPlan === null
     ) {
       throw new Error(
-        "Invalid payload: 'businessId', 'planName', 'planDescription', 'planAmount', 'interval', 'maxNoOfPayment', and 'isSubscriptionPageForThisPlan' are required.",
+        "Invalid payload: 'businessId', 'planName', 'planDescription', 'planAmount', 'interval', 'maxNoOfPayment', and 'isSubscriptionPageForThisPlan' are required."
       );
     }
 
@@ -130,7 +130,7 @@ export class Plans {
       "POST",
       "/api/payment-service/external/v1/plans/create-plan",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -140,15 +140,11 @@ export class Plans {
    */
   public async getPlans(
     params: GetPlansParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PlanRecord[]>> {
     let endpoint = "/api/payment-service/external/v1/plans/get-plans";
 
-    if (
-      params &&
-      typeof params === "object" &&
-      Object.keys(params).length > 0
-    ) {
+    if (params && typeof params === "object" && Object.keys(params).length > 0) {
       const searchParams = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {
         if (value !== undefined && value !== null && value !== "") {
@@ -161,12 +157,7 @@ export class Plans {
       }
     }
 
-    return this.client.request<ApiResponse<PlanRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<PlanRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -175,31 +166,23 @@ export class Plans {
    */
   public async getPlanDetails(
     identifier: PlanIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PlanRecord>> {
     let planId: PlanId | undefined;
 
     if (identifier !== null && typeof identifier === "object") {
-      planId =
-        identifier.planId !== undefined ? identifier.planId : identifier.id;
+      planId = identifier.planId !== undefined ? identifier.planId : identifier.id;
     } else {
       planId = identifier;
     }
 
     if (planId === undefined || planId === null || planId === "") {
-      throw new Error(
-        "Invalid parameter: 'planId' is required to retrieve plan details.",
-      );
+      throw new Error("Invalid parameter: 'planId' is required to retrieve plan details.");
     }
 
     const endpoint = `/api/payment-service/external/v1/plans/get-plan-details?planId=${encodeURIComponent(String(planId))}`;
 
-    return this.client.request<ApiResponse<PlanRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<PlanRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -208,7 +191,7 @@ export class Plans {
    */
   public async updatePlanDetails(
     payload: UpdatePlanDetailsPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PlanRecord>> {
     if (
       !payload ||
@@ -223,7 +206,7 @@ export class Plans {
       payload.maxNoOfPayment === null
     ) {
       throw new Error(
-        "Invalid payload: 'planId', 'planName', 'planDescription', 'planAmount', 'interval', and 'maxNoOfPayment' are required.",
+        "Invalid payload: 'planId', 'planName', 'planDescription', 'planAmount', 'interval', and 'maxNoOfPayment' are required."
       );
     }
 
@@ -240,7 +223,7 @@ export class Plans {
       "PUT",
       "/api/payment-service/external/v1/plans/update-plan-details",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -250,14 +233,9 @@ export class Plans {
    */
   public async deletePlan(
     payload: DeletePlanPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PlanRecord>> {
-    if (
-      !payload ||
-      payload.planId === undefined ||
-      payload.planId === null ||
-      !payload.status
-    ) {
+    if (!payload || payload.planId === undefined || payload.planId === null || !payload.status) {
       throw new Error("Invalid payload: 'planId' and 'status' are required.");
     }
 
@@ -270,7 +248,7 @@ export class Plans {
       "POST",
       "/api/payment-service/external/v1/plans/delete-plan",
       requestPayload,
-      options,
+      options
     );
   }
 
@@ -280,15 +258,11 @@ export class Plans {
    */
   public async listPlansTransactionService(
     params: ListTransactionPlansParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PlanRecord[]>> {
     let endpoint = "/api/transaction-service/external/v1/plans";
 
-    if (
-      params &&
-      typeof params === "object" &&
-      Object.keys(params).length > 0
-    ) {
+    if (params && typeof params === "object" && Object.keys(params).length > 0) {
       const searchParams = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {
         if (value !== undefined && value !== null && value !== "") {
@@ -301,12 +275,7 @@ export class Plans {
       }
     }
 
-    return this.client.request<ApiResponse<PlanRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<PlanRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -315,13 +284,13 @@ export class Plans {
    */
   public async createPlanTransactionService(
     payload: CreateTransactionPlanPayload = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<PlanRecord>> {
     return this.client.request<ApiResponse<PlanRecord>>(
       "POST",
       "/api/transaction-service/external/v1/plans",
       payload,
-      options,
+      options
     );
   }
 }

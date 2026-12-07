@@ -80,7 +80,7 @@ export class Subscription {
    */
   public async getAllSubscriptions(
     params: GetAllSubscriptionsParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubscriptionRecord[]>> {
     const searchParams = new URLSearchParams();
 
@@ -97,12 +97,7 @@ export class Subscription {
       queryString ? `?${queryString}` : ""
     }`;
 
-    return this.client.request<ApiResponse<SubscriptionRecord[]>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SubscriptionRecord[]>>("GET", endpoint, null, options);
   }
 
   /**
@@ -111,7 +106,7 @@ export class Subscription {
    */
   public async createSubscription(
     payload: CreateSubscriptionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubscriptionRecord>> {
     if (
       !payload ||
@@ -130,7 +125,7 @@ export class Subscription {
       !payload.status
     ) {
       throw new Error(
-        "Invalid payload: 'planId', 'planName', 'customerId', 'amount', 'nextPaymentDate', 'startDate', 'subscriptionCode', 'paymentCount', 'interval', and 'status' are required.",
+        "Invalid payload: 'planId', 'planName', 'customerId', 'amount', 'nextPaymentDate', 'startDate', 'subscriptionCode', 'paymentCount', 'interval', and 'status' are required."
       );
     }
 
@@ -138,7 +133,7 @@ export class Subscription {
       "POST",
       "/api/payment-service/external/v1/subscription",
       payload,
-      options,
+      options
     );
   }
 
@@ -148,7 +143,7 @@ export class Subscription {
    */
   public async getSubscriptionById(
     identifier: SubscriptionIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubscriptionRecord>> {
     let subscriptionId: SubscriptionId | undefined;
 
@@ -158,26 +153,15 @@ export class Subscription {
       subscriptionId = identifier;
     }
 
-    if (
-      subscriptionId === undefined ||
-      subscriptionId === null ||
-      subscriptionId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to retrieve a subscription.",
-      );
+    if (subscriptionId === undefined || subscriptionId === null || subscriptionId === "") {
+      throw new Error("Invalid parameter: 'id' is required to retrieve a subscription.");
     }
 
     const endpoint = `/api/payment-service/external/v1/subscription/${encodeURIComponent(
-      String(subscriptionId),
+      String(subscriptionId)
     )}`;
 
-    return this.client.request<ApiResponse<SubscriptionRecord>>(
-      "GET",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SubscriptionRecord>>("GET", endpoint, null, options);
   }
 
   /**
@@ -187,7 +171,7 @@ export class Subscription {
   public async updateSubscription(
     identifier: SubscriptionIdentifierInput | UpdateSubscriptionPayload,
     payload?: UpdateSubscriptionPayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubscriptionRecord>> {
     let subscriptionId: SubscriptionId | undefined;
     let requestPayload: UpdateSubscriptionPayload | undefined = payload;
@@ -203,21 +187,12 @@ export class Subscription {
       if (payload === undefined) {
         requestPayload = identifier as UpdateSubscriptionPayload;
       }
-    } else if (
-      typeof identifier === "number" ||
-      typeof identifier === "string"
-    ) {
+    } else if (typeof identifier === "number" || typeof identifier === "string") {
       subscriptionId = identifier;
     }
 
-    if (
-      subscriptionId === undefined ||
-      subscriptionId === null ||
-      subscriptionId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to update a subscription.",
-      );
+    if (subscriptionId === undefined || subscriptionId === null || subscriptionId === "") {
+      throw new Error("Invalid parameter: 'id' is required to update a subscription.");
     }
 
     if (!requestPayload || typeof requestPayload !== "object") {
@@ -225,14 +200,14 @@ export class Subscription {
     }
 
     const endpoint = `/api/payment-service/external/v1/subscription/${encodeURIComponent(
-      String(subscriptionId),
+      String(subscriptionId)
     )}`;
 
     return this.client.request<ApiResponse<SubscriptionRecord>>(
       "PUT",
       endpoint,
       requestPayload,
-      reqOptions,
+      reqOptions
     );
   }
 
@@ -242,7 +217,7 @@ export class Subscription {
    */
   public async deleteSubscription(
     identifier: SubscriptionIdentifierInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<SubscriptionRecord>> {
     let subscriptionId: SubscriptionId | undefined;
 
@@ -252,26 +227,15 @@ export class Subscription {
       subscriptionId = identifier;
     }
 
-    if (
-      subscriptionId === undefined ||
-      subscriptionId === null ||
-      subscriptionId === ""
-    ) {
-      throw new Error(
-        "Invalid parameter: 'id' is required to delete a subscription.",
-      );
+    if (subscriptionId === undefined || subscriptionId === null || subscriptionId === "") {
+      throw new Error("Invalid parameter: 'id' is required to delete a subscription.");
     }
 
     const endpoint = `/api/payment-service/external/v1/subscription/${encodeURIComponent(
-      String(subscriptionId),
+      String(subscriptionId)
     )}`;
 
-    return this.client.request<ApiResponse<SubscriptionRecord>>(
-      "DELETE",
-      endpoint,
-      null,
-      options,
-    );
+    return this.client.request<ApiResponse<SubscriptionRecord>>("DELETE", endpoint, null, options);
   }
 }
 

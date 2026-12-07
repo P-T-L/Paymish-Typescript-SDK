@@ -58,7 +58,7 @@ export class Dispute {
    */
   public async createDispute(
     payload: CreateDisputeInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DisputeRecord>> {
     let requestBody: FormData | CreateDisputeObjectPayload = payload;
 
@@ -71,7 +71,7 @@ export class Dispute {
         !payload.disputeDescription
       ) {
         throw new Error(
-          "Invalid payload: 'transactionRef', 'disputeReason', and 'disputeDescription' are required.",
+          "Invalid payload: 'transactionRef', 'disputeReason', and 'disputeDescription' are required."
         );
       }
 
@@ -91,7 +91,7 @@ export class Dispute {
       "POST",
       "/api/dispute-service/external/v1/create-dispute",
       requestBody,
-      options,
+      options
     );
   }
 
@@ -101,7 +101,7 @@ export class Dispute {
    */
   public async listDisputes(
     params: ListDisputesParams = {},
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DisputeRecord[]>> {
     const queryParams = new URLSearchParams();
     queryParams.append("limit", String(params.limit ?? 10));
@@ -115,7 +115,7 @@ export class Dispute {
       "GET",
       `/api/dispute-service/external/v1/list?${queryParams.toString()}`,
       null,
-      options,
+      options
     );
   }
 
@@ -125,7 +125,7 @@ export class Dispute {
    */
   public async getDisputeDetails(
     transactionRef: DisputeReferenceInput,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DisputeRecord>> {
     const ref =
       typeof transactionRef === "object" && transactionRef !== null
@@ -134,7 +134,7 @@ export class Dispute {
 
     if (!ref || typeof ref !== "string") {
       throw new Error(
-        "Invalid parameter: 'transactionRef' is required to retrieve dispute details.",
+        "Invalid parameter: 'transactionRef' is required to retrieve dispute details."
       );
     }
 
@@ -144,7 +144,7 @@ export class Dispute {
       "GET",
       `/api/dispute-service/external/v1/dispute-details?${queryParams}`,
       null,
-      options,
+      options
     );
   }
 
@@ -154,11 +154,11 @@ export class Dispute {
    */
   public async updateDispute(
     payload: UpdateDisputePayload,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<DisputeRecord>> {
     if (!payload || !payload.tnxRef || !payload.reason || !payload.status) {
       throw new Error(
-        "Invalid payload: 'tnxRef', 'reason', and 'status' are required to update a dispute.",
+        "Invalid payload: 'tnxRef', 'reason', and 'status' are required to update a dispute."
       );
     }
 
@@ -166,7 +166,7 @@ export class Dispute {
       "PUT",
       "/api/dispute-service/external/v1/update-dispute",
       payload,
-      options,
+      options
     );
   }
 }

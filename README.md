@@ -186,7 +186,7 @@ Changes the mode (live or not live) of the business.
 ```javascript
 await paymish.business.changeMode(
   { isLive: false },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -321,7 +321,7 @@ Retrieves a paginated list of customers (defaults to `page: 1` and `limit: 10`).
 ```javascript
 const customers = await paymish.customer.listCustomers(
   { page: 1, limit: 15, search: "Ada" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -342,7 +342,7 @@ await paymish.customer.blacklistCustomer(
     customerReference: "CUST_12345",
     isBlackListed: true,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -375,7 +375,7 @@ Retrieves a paginated list of transaction customers.
 ```javascript
 const customers = await paymish.transactionCustomer.listCustomers(
   { page: 1, limit: 10, search: "Ada" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -479,7 +479,7 @@ Retrieves a paginated list of dedicated virtual accounts (defaults to `page: 1` 
 ```javascript
 const accounts = await paymish.dedicatedVirtualAccount.listAccounts(
   { page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -493,12 +493,9 @@ Retrieves a dedicated virtual account by customer ID or an object containing `cu
 - **Returns:** `Promise<ApiResponse<DedicatedVirtualAccountRecord>>`
 
 ```javascript
-const account = await paymish.dedicatedVirtualAccount.getAccountByCustomerId(
-  42,
-  {
-    headers: { Authorization: "Bearer YOUR_TOKEN" },
-  },
-);
+const account = await paymish.dedicatedVirtualAccount.getAccountByCustomerId(42, {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
 #### `updateAccountByCustomerId(identifier, payload, options?)`
@@ -620,7 +617,7 @@ Retrieves a paginated list of disputes (defaults to `limit: 10` and `page: 1`).
 ```javascript
 const disputes = await paymish.dispute.listDisputes(
   { page: 1, limit: 10, search: "TXN_REF_12345" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -837,7 +834,7 @@ Retrieves a paginated list of invoices with optional filters.
 ```javascript
 const invoices = await paymish.invoices.listInvoices(
   { status: "paid", page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -917,7 +914,7 @@ Retrieves a paginated list of payment pages with optional `filter` and `sort` pa
 ```javascript
 const pages = await paymish.paymentPages.getPaymentPages(
   { status: "Published", page: 1, limit: 10, sort: "DESC" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -933,7 +930,7 @@ Retrieves details for a specific payment page by ID or an object containing `pag
 ```javascript
 const pageDetails = await paymish.paymentPages.getPageDetails(
   { pageId: 15 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -976,7 +973,7 @@ Updates the publication status of a payment page.
 ```javascript
 await paymish.paymentPages.updatePageStatus(
   { pageId: 15, status: "Published" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -994,7 +991,7 @@ Marks a payment page as deleted or updates its deletion flag.
 ```javascript
 await paymish.paymentPages.deletePage(
   { pageId: 15, isDeleted: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1010,7 +1007,7 @@ Retrieves products associated with a payment page, with optional product search 
 ```javascript
 const products = await paymish.paymentPages.getAssociatedProducts(
   { pageId: 15, searchProduct: "Ticket" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1050,7 +1047,7 @@ Removes a product association from a payment page.
 ```javascript
 const deletedProduct = await paymish.paymentPages.deleteProductFromPaymentPage(
   { paymentPageProductId: 501 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1107,11 +1104,10 @@ Creates a payment page via the transaction service.
 - **Returns:** `Promise<ApiResponse<PaymentPageRecord>>`
 
 ```javascript
-const createdTxPage =
-  await paymish.paymentPages.createPaymentPageTransactionService(
-    { name: "Quick Checkout Page" },
-    { headers: { Authorization: "Bearer YOUR_TOKEN" } },
-  );
+const createdTxPage = await paymish.paymentPages.createPaymentPageTransactionService(
+  { name: "Quick Checkout Page" },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+);
 ```
 
 ### Plans Resource (`paymish.plans`)
@@ -1162,7 +1158,7 @@ Retrieves a paginated list of payment plans with optional filter parameters.
 ```javascript
 const plans = await paymish.plans.getPlans(
   { status: "Active", interval: "Monthly", page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1249,7 +1245,7 @@ Retrieves a list of payment plans via the transaction service.
 ```javascript
 const txPlans = await paymish.plans.listPlansTransactionService(
   { page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1265,7 +1261,7 @@ Creates a new payment plan via the transaction service.
 ```javascript
 const createdTxPlan = await paymish.plans.createPlanTransactionService(
   { name: "Starter Plan" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1317,7 +1313,7 @@ Retrieves a paginated list of products with optional filter and pagination param
 ```javascript
 const products = await paymish.products.getProducts(
   { status: true, quantityType: "Limited", limit: 10, page: 1 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1430,7 +1426,7 @@ Archives or unarchives an existing product.
 ```javascript
 await paymish.products.archiveProduct(
   { productId: "PROD_001", status: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1448,11 +1444,7 @@ Uploads a media file for a product using `multipart/form-data` (accepts a `FormD
 ```javascript
 const formData = new FormData();
 formData.append("productId", "PROD_001");
-formData.append(
-  "media",
-  new Blob(["image-bytes"], { type: "image/png" }),
-  "keyboard.png",
-);
+formData.append("media", new Blob(["image-bytes"], { type: "image/png" }), "keyboard.png");
 
 const uploaded = await paymish.products.productUploadMedia(formData, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
@@ -1488,7 +1480,7 @@ Deletes or updates the status of an existing product media item.
 ```javascript
 await paymish.products.deleteProductMedia(
   { mediaId: "MED_101", status: false },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1502,12 +1494,9 @@ Retrieves inventory details for a specific product.
 - **Returns:** `Promise<ApiResponse<ProductInventoryRecord>>`
 
 ```javascript
-const inventory = await paymish.products.getProductInventoryDetails(
-  "PROD_001",
-  {
-    headers: { Authorization: "Bearer YOUR_TOKEN" },
-  },
-);
+const inventory = await paymish.products.getProductInventoryDetails("PROD_001", {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
 #### `addDigitalDownloadFiles(payload, options?)`
@@ -1524,11 +1513,7 @@ Uploads a digital download file for a product using `multipart/form-data` (accep
 ```javascript
 const downloadForm = new FormData();
 downloadForm.append("productId", "PROD_002");
-downloadForm.append(
-  "media",
-  new Blob(["ebook-content"], { type: "application/pdf" }),
-  "guide.pdf",
-);
+downloadForm.append("media", new Blob(["ebook-content"], { type: "application/pdf" }), "guide.pdf");
 
 const addedFile = await paymish.products.addDigitalDownloadFiles(downloadForm, {
   headers: { Authorization: "Bearer YOUR_TOKEN" },
@@ -1569,7 +1554,7 @@ await paymish.products.renameDigitalDownloadFiles(
     digitalDownloadFileId: "FILE_12",
     fileName: "updated-guide.pdf",
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1592,7 +1577,7 @@ await paymish.products.deleteDigitalDownloadFiles(
     digitalDownloadFileId: "FILE_12",
     status: false,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1615,7 +1600,7 @@ await paymish.products.setDownloadLinkExpiry(
     isDownloadLinkExpiry: true,
     downloadLinkExpiryDuration: "7d",
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1638,7 +1623,7 @@ await paymish.products.addDeliveryFees(
     location: "Lagos",
     fees: "2500",
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1678,7 +1663,7 @@ await paymish.products.updateDeliveryFees(
     location: "Kaduna State",
     fees: "25.00",
   },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1701,7 +1686,7 @@ await paymish.products.deleteDeliveryFees(
     deliveryFeesId: "FEE_05",
     status: false,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1715,12 +1700,9 @@ Checks whether a product slug already exists.
 - **Returns:** `Promise<ApiResponse<Record<string, unknown>>>`
 
 ```javascript
-const slugResult = await paymish.products.slugExist(
-  "wireless-mechanical-keyboard",
-  {
-    headers: { Authorization: "Bearer YOUR_TOKEN" },
-  },
-);
+const slugResult = await paymish.products.slugExist("wireless-mechanical-keyboard", {
+  headers: { Authorization: "Bearer YOUR_TOKEN" },
+});
 ```
 
 #### `addDiscountCode(payload, options?)`
@@ -1771,7 +1753,7 @@ Retrieves discount codes filtered by optional query parameters (`productId`, `co
 ```javascript
 const codes = await paymish.products.getDiscountCodes(
   { productId: "PROD_001", code: "SAVE10" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1787,7 +1769,7 @@ Updates details for an existing discount code.
 ```javascript
 await paymish.products.updateDiscountCodeDetails(
   { discountCodeId: "DISC_01", value: 15 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -1808,7 +1790,7 @@ const verification = await paymish.products.verifyDiscountCode(
     productId: "123",
     code: "SUMMER20",
   },
-  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } },
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1946,7 +1928,7 @@ Retrieves transactions associated with a specific settlement reference, with opt
 const txList = await paymish.settlements.listSettlementTransactions(
   "PAY_987654321",
   { page: 1, limit: 15 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2053,7 +2035,7 @@ Updates an existing split page by ID (accepts (`id`, `payload`, `options`) or a 
 const updated = await paymish.splitPages.updateSplitPage(
   42,
   { name: "Updated Tuition Split Page", active: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2088,7 +2070,7 @@ Adds a subaccount to an existing split page.
 await paymish.splitPages.addSubaccountToSplitPage(
   42,
   { share: 15, sub_account_id: "ACCT_SUB_02" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2108,7 +2090,7 @@ Updates an existing subaccount configuration on a split page.
 await paymish.splitPages.updateSubaccountInSplitPage(
   42,
   { share: 25, sub_account_id: "ACCT_SUB_02" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2220,7 +2202,7 @@ Updates an existing subaccount by ID (accepts `(id, payload, options)` or a sing
 const updated = await paymish.subaccounts.updateSubaccount(
   88,
   { percentage_charge: 20, active: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2344,7 +2326,7 @@ Updates an existing subscription by ID (accepts `(id, payload, options)` or a si
 const updated = await paymish.subscription.updateSubscription(
   101,
   { status: "canceled" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2530,7 +2512,7 @@ Retrieves the list of available banks.
 ```javascript
 const banks = await paymish.transaction.getBankList(
   { isLive: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2594,7 +2576,7 @@ const verifiedBank = await paymish.transaction.verifyBankDetails(
     AccountNumber: "0123456789",
     isLive: true,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2626,7 +2608,7 @@ const ussdTx = await paymish.transaction.transactionWithUssd(
     channel: "USSD",
     amount: 5000,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2644,7 +2626,7 @@ Verifies the status of a USSD transaction.
 ```javascript
 const ussdStatus = await paymish.transaction.verifyUssdTransaction(
   { ussdTransactionId: "USSD_TX_001", isLive: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2662,7 +2644,7 @@ Refunds a transaction (full or partial) by transaction reference.
 ```javascript
 const refund = await paymish.transaction.refundTransaction(
   { transactionRef: "TX_REF_001", amount: 5000 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2687,7 +2669,7 @@ Retrieves a paginated list of refunds with optional status, amount, refund refer
 ```javascript
 const refunds = await paymish.transaction.getRefundList(
   { businessId: 10, limit: 15, page: 1 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2706,7 +2688,7 @@ Retrieves refund details using a business ID and either a transaction `reference
 ```javascript
 const details = await paymish.transaction.getRefundDetails(
   { businessId: 10, reference: "TX_REF_001" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2724,7 +2706,7 @@ Retrieves refund details by business ID and refund reference.
 ```javascript
 const refundByRef = await paymish.transaction.getRefundByReference(
   { businessId: 10, reference: "REF_123" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2742,7 +2724,7 @@ Verifies a bank account using a bank code and account number.
 ```javascript
 const account = await paymish.transaction.verifyAccount(
   { bankCode: "058", accountNumber: "0123456789" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2759,7 +2741,7 @@ Retrieves debit accounts and their balances.
 ```javascript
 const debitAccounts = await paymish.transaction.getDebitAccounts(
   { isLive: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2777,7 +2759,7 @@ Retrieves scheduled transactions for a given schedule ID.
 ```javascript
 const scheduled = await paymish.transaction.getScheduledTransactions(
   { scheduleId: "SCH_001", isLive: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2833,7 +2815,7 @@ Exports transaction records as CSV data with optional query filters.
 ```javascript
 const csvExport = await paymish.transactions.exportTransactionsCsv(
   { businessId: 10, status: "completed" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2962,7 +2944,7 @@ Retrieves the transfer balance for a business.
 ```javascript
 const balance = await paymish.transfer.getBalance(
   { businessId: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -2979,7 +2961,7 @@ Retrieves details for a specific transfer using its `transferCode`.
 ```javascript
 const details = await paymish.transfer.getTransferDetails(
   { transferCode: "TRF_CODE_001" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -3055,7 +3037,7 @@ Retrieves a list of transfer recipients with optional query parameters.
 ```javascript
 const recipients = await paymish.transfers.listRecipients(
   { businessId: 10, page: 1, limit: 25 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -3182,7 +3164,7 @@ Checks the status and details of a utility payment using its `paymentReference`.
 ```javascript
 const status = await paymish.utility.paymentLookup(
   { paymentReference: "UTL_PAY_20261207_01" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
@@ -3273,7 +3255,7 @@ Updates an existing virtual account by ID.
 const updated = await paymish.virtualAccounts.updateVirtualAccount(
   19,
   { accountName: "Kelechi Obi - Tuition", active: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } },
+  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
 );
 ```
 
