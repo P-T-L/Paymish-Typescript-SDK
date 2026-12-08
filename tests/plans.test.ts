@@ -1,5 +1,3 @@
-// plans.test.ts
-
 import Paymish, { PaymishError } from "../src/index.js";
 
 describe("Plans Resource", () => {
