@@ -3260,7 +3260,7 @@ const updated = await paymish.virtualAccounts.updateVirtualAccount(
 All API-level failures, non-JSON response errors, and request timeouts throw a `PaymishError`.
 
 ```ts
-import Paymish, { PaymishError } from "@paymish/typescript-sdk";
+import Paymish, { PaymishError } from "paymish-typescript-sdk";
 
 const paymish = new Paymish({
   // client options
