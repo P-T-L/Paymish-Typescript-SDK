@@ -1,5 +1,5 @@
 {
-  "name": "@paymish/typescript-sdk",
+  "name": "paymish-typescript-sdk",
   "version": "1.0.0",
   "description": "Official TypeScript SDK for Paymish API",
   "type": "module",
