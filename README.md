@@ -1,33 +1,18 @@
 # Paymish TypeScript SDK
 
-The official TypeScript SDK for integrating with the **Paymish API**. Built with **zero runtime dependencies** using native `fetch`, strict TypeScript types, and dual ESM/CommonJS output via `tsup`.
+The official TypeScript SDK for the [Paymish](https://paymish.com) API. No runtime dependencies, works with `import` and `require`.
 
-**Official Developer API docs:** https://docs.paymish.com/
-
-**Official Swagger API docs:** https://api.paymish.com/api/user-service/external/v1/docs/
-
----
-
-## Features
-
-- **Zero Runtime Dependencies:** Built entirely on Node.js native `fetch` and node:crypto (randomUUID).
-- **Strict TypeScript & Auto-Generated Declarations:** Written in TypeScript with full request/response interfaces and automatic declaration file generation during build.
-- **Dual ESM & CommonJS Build:** Bundled with `tsup` so consumers can use `import` or `require` seamlessly.
-- **Resilient HTTP Engine:** Automatic retries with exponential backoff for transient `5xx` responses and network timeouts.
-- **Automatic Idempotency:** Generates unique `Idempotency-Key` headers for state-changing requests (`POST`, `PUT`, `PATCH`) unless explicitly provided.
-- **Data Sanitization:** Automatically redacts sensitive fields (such as API keys, tokens, passwords, and authorization values) on `PaymishError.requestData`.
+**Documentation:** https://docs.paymish.com
 
 ---
 
 ## Installation
 
-Install via `npm`:
-
 ```bash
-npm install paymish-typescript-sdk
+npm install github:P-T-L/Paymish-Typescript-SDK
 ```
 
-> **Requirement:** Node.js `>= 18.0.0` is required for native `fetch` and `AbortSignal.timeout` support.
+Needs Node.js 18 or newer. Run it on your server only: your secret key must never reach a browser or a mobile app.
 
 ---
 
@@ -36,70 +21,60 @@ npm install paymish-typescript-sdk
 ```ts
 import Paymish, { PaymishError } from "paymish-typescript-sdk";
 
-const paymish = new Paymish({
-  baseUrl: "https://api.paymish.com", // Optional (default: "https://api.paymish.com")
-  timeout: 10000, // Optional request timeout in ms (default: 10000)
-});
+const paymish = new Paymish({ secretKey: process.env.PAYMISH_SECRET_KEY! });
 
-async function main(): Promise<void> {
+// 1. Start a payment and send the customer to the checkout page
+async function startPayment(): Promise<string | undefined> {
   try {
-    // 1. Generate Auth Token
-    const authResponse = await paymish.auth.generateToken({
-      public_key: "pk_test_123456789",
-      secret_key: "sk_test_987654321",
+    const payment = await paymish.initializeCheckout.initializeTransaction({
+      email: "ada@example.com",
+      amount: 5000, // naira, so this is ₦5,000
+      reference: "ORDER-1042",
+      callback_url: "https://yourshop.com/paid",
     });
-
-    console.log("Token Generated:", authResponse.data);
-
-    // 2. Fetch Supported Banks
-    const banksResponse = await paymish.banks.list({
-      headers: {
-        Authorization: `Bearer ${authResponse.data?.token ?? ""}`,
-      },
-    });
-
-    console.log("Supported Banks:", banksResponse.data);
+    return payment.data?.authorization_url;
   } catch (error) {
     if (error instanceof PaymishError) {
-      console.error(`Paymish Error [${error.statusCode}]:`, error.message);
-      console.error("Validation Errors:", error.errors);
-      console.error("Sanitized Request Payload:", error.requestData);
-    } else {
-      console.error("Unexpected Error:", error);
+      console.error(error.statusCode, error.message);
     }
+    throw error;
   }
 }
 
-void main();
+// 2. When they come back, check the payment before you deliver
+async function isPaid(reference: string): Promise<boolean> {
+  const check = await paymish.transactions.verifyTransaction(reference);
+  return check.data?.status === "completed";
+}
 ```
+
+Compare the amount as well as the status before you give value.
 
 ---
 
 ## Client Configuration
 
-Pass an optional `HttpClientOptions` object when instantiating `Paymish` to customize HTTP execution behavior:
-
 ```ts
-import Paymish, { type HttpClientOptions } from "paymish-typescript-sdk";
-
-const options: HttpClientOptions = {
-  baseUrl: "https://api.paymish.com",
-  timeout: 10000, // Request timeout in milliseconds (default: 10000)
-  maxRetries: 3, // Max retry attempts for 5xx errors and timeouts (default: 3)
-  retryDelayMs: 500, // Initial base delay for exponential backoff in ms (default: 500)
-};
-
-const paymish = new Paymish(options);
+const paymish = new Paymish({
+  secretKey: process.env.PAYMISH_SECRET_KEY!,
+  timeout: 10000,
+  maxRetries: 3,
+});
 ```
 
-### Options
+| Option         | Default                     | What it does                                                                                                                                          |
+| :------------- | :-------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secretKey`    | none                        | Your `sk_test_...` or `sk_live_...` key, sent as the `Authorization` header on every request. An `Authorization` header passed to a single call wins. |
+| `baseUrl`      | `"https://api.paymish.com"` | API address. Must be `http:` or `https:`.                                                                                                             |
+| `timeout`      | `10000`                     | Request timeout in milliseconds.                                                                                                                      |
+| `maxRetries`   | `3`                         | Extra attempts for `GET` requests after a `5xx` or a timeout.                                                                                         |
+| `retryDelayMs` | `500`                       | Wait before the first retry, doubled each time.                                                                                                       |
 
-| Property       | Type     | Default                     | Description                                                                                            |
-| :------------- | :------- | :-------------------------- | :----------------------------------------------------------------------------------------------------- |
-| `baseUrl`      | `string` | `"https://api.paymish.com"` | Base API endpoint. Enforces `http:` or `https:` protocol and normalizes trailing slashes.              |
-| `timeout`      | `number` | `10000`                     | Request timeout duration in milliseconds.                                                              |
-| `maxRetries`   | `number` | `3`                         | Maximum retry attempts for retryable `5xx` responses and network timeouts.                             |
-| `retryDelayMs` | `number` | `500`                       | Base delay in milliseconds used for exponential backoff calculations (`retryDelayMs * 2^(attempt-1)`). |
+### Retries
+
+Only `GET` requests are sent again after a `5xx` response or a timeout. Requests that change data (payments, transfers, refunds) are sent once, because a failed response does not say whether Paymish acted on the request and sending it again could pay twice.
+
+If a payment or transfer call fails with a timeout or a `5xx`, look the reference up before you try again.
 
 ---
 
@@ -144,7 +119,7 @@ Retrieves the list of banks supported by Paymish.
 
 ```ts
 const banks = await paymish.banks.list({
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -168,7 +143,7 @@ const params: ResolveAccountParams = {
 };
 
 const resolved = await paymish.banks.resolveAccount(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -186,7 +161,7 @@ Changes the mode (live or not live) of the business.
 ```ts
 await paymish.business.changeMode(
   { isLive: false },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -200,7 +175,7 @@ Retrieves full details for the authenticated business profile.
 
 ```ts
 await paymish.business.getDetails({
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -228,7 +203,7 @@ const payload: CreateBusinessPayload = {
 };
 
 const created = await paymish.business.createBusiness(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -242,7 +217,7 @@ Retrieves the list of businesses associated with the account.
 
 ```ts
 const businesses = await paymish.business.listBusinesses({
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -278,7 +253,7 @@ const payload: CreateCustomerPayload = {
 };
 
 const created = await paymish.customer.createCustomer(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -305,7 +280,7 @@ const updatePayload: UpdateCustomerPayload = {
 };
 
 const updated = await paymish.customer.updateCustomer(updatePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -321,7 +296,7 @@ Retrieves a paginated list of customers (defaults to `page: 1` and `limit: 10`).
 ```ts
 const customers = await paymish.customer.listCustomers(
   { page: 1, limit: 15, search: "Ada" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -342,7 +317,7 @@ await paymish.customer.blacklistCustomer(
     customerReference: "CUST_12345",
     isBlackListed: true,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -357,7 +332,7 @@ Retrieves customer details by integer ID (or an object containing `customerId`, 
 
 ```ts
 const customer = await paymish.customer.getCustomerById(101, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -375,7 +350,7 @@ Retrieves a paginated list of transaction customers.
 ```ts
 const customers = await paymish.transactionCustomer.listCustomers(
   { page: 1, limit: 10, search: "Ada" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -399,7 +374,7 @@ const payload: CreateTransactionCustomerPayload = {
 };
 
 const created = await paymish.transactionCustomer.createCustomer(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -436,7 +411,7 @@ const updatePayload: UpdateTransactionCustomerPayload = {
 };
 
 const updated = await paymish.transactionCustomer.updateCustomer("cust_123", updatePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -461,7 +436,7 @@ const payload: CreateDedicatedAccountPayload = {
 };
 
 const created = await paymish.dedicatedVirtualAccount.createAccount(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -477,7 +452,7 @@ Retrieves a paginated list of dedicated virtual accounts (defaults to `page: 1` 
 ```ts
 const accounts = await paymish.dedicatedVirtualAccount.listAccounts(
   { page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -492,7 +467,7 @@ Retrieves a dedicated virtual account by customer ID or an object containing `cu
 
 ```ts
 const account = await paymish.dedicatedVirtualAccount.getAccountByCustomerId(42, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -514,7 +489,7 @@ const updatePayload: UpdateDedicatedAccountPayload = {
 };
 
 const updated = await paymish.dedicatedVirtualAccount.updateAccountByCustomerId(42, updatePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -540,7 +515,7 @@ const params: RequeryDedicatedAccountParams = {
 };
 
 const requeryResult = await paymish.dedicatedVirtualAccount.requeryAccount(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -568,7 +543,7 @@ const assignPayload: AssignDedicatedAccountPayload = {
 };
 
 const assigned = await paymish.dedicatedVirtualAccount.assignAccount(assignPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -597,7 +572,7 @@ const payload: CreateDisputeObjectPayload = {
 };
 
 const created = await paymish.dispute.createDispute(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -613,7 +588,7 @@ Retrieves a paginated list of disputes (defaults to `limit: 10` and `page: 1`).
 ```ts
 const disputes = await paymish.dispute.listDisputes(
   { page: 1, limit: 10, search: "TXN_REF_12345" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -628,7 +603,7 @@ Retrieves dispute details by transaction reference string or an object containin
 
 ```ts
 const dispute = await paymish.dispute.getDisputeDetails("TXN_REF_12345", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -654,7 +629,7 @@ const updatePayload: UpdateDisputePayload = {
 };
 
 const updated = await paymish.dispute.updateDispute(updatePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -670,7 +645,7 @@ Retrieves the list of transaction-level disputes.
 
 ```ts
 const disputes = await paymish.transactionDisputes.listDisputes({
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -692,7 +667,7 @@ const payload: CreateTransactionDisputePayload = {
 };
 
 const created = await paymish.transactionDisputes.createDispute(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -707,7 +682,7 @@ Retrieves a transaction-level dispute by its ID or an object containing `dispute
 
 ```ts
 const dispute = await paymish.transactionDisputes.getDisputeById(101, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -730,7 +705,7 @@ const updatePayload: UpdateTransactionDisputePayload = {
 };
 
 const updated = await paymish.transactionDisputes.updateDispute(101, updatePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -743,7 +718,7 @@ Initializes a payment transaction.
 - **Endpoint:** `POST /api/transaction-service/external/v1/transaction-initialize`
 - `payload: InitializeTransactionPayload` **(Required)**
   - `email: string` — Customer's email address.
-  - `amount: CheckoutAmount` (`string | number`) — Amount in currency subunits (e.g., kobo or cents).
+  - `amount: CheckoutAmount` (`string | number`) — Amount in naira (`5000` is ₦5,000).
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<InitializedCheckoutData>>`
 
@@ -756,7 +731,7 @@ const payload: InitializeTransactionPayload = {
 };
 
 const initialized = await paymish.initializeCheckout.initializeTransaction(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -767,7 +742,7 @@ Initializes a transaction with a Dynamic Virtual Account (DVA).
 - **Endpoint:** `POST /api/transaction-service/external/v1/transaction-initialize/dva`
 - `payload: InitializeDvaPayload` **(Required)**
   - `email: string` — Customer's email address.
-  - `amount: CheckoutAmount` (`string | number`) — Amount in currency subunits (e.g., kobo or cents).
+  - `amount: CheckoutAmount` (`string | number`) — Amount in naira (`5000` is ₦5,000).
   - `reference?: string` — Optional unique transaction reference.
 - `options?: RequestOptions` **(Optional)** — Custom headers, `idempotencyKey`, or `customTimeout`.
 - **Returns:** `Promise<ApiResponse<InitializedCheckoutData>>`
@@ -782,7 +757,7 @@ const dvaPayload: InitializeDvaPayload = {
 };
 
 const dvaSession = await paymish.initializeCheckout.initializeDva(dvaPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -812,7 +787,7 @@ const payload: CreateInvoicePayload = {
 };
 
 const created = await paymish.invoices.createInvoice(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -828,7 +803,7 @@ Retrieves a paginated list of invoices with optional filters.
 ```ts
 const invoices = await paymish.invoices.listInvoices(
   { status: "paid", page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -843,7 +818,7 @@ Retrieves a single invoice by its ID or an object containing invoiceId or id.
 
 ```ts
 const invoice = await paymish.invoices.getInvoiceById(75, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -867,7 +842,7 @@ const payload: CheckCustomLinkExistsPayload = {
 };
 
 const linkCheck = await paymish.paymentPages.checkCustomLinkExists(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -891,7 +866,7 @@ const payload: CreatePaymentPageObjectPayload = {
 };
 
 const created = await paymish.paymentPages.createPaymentPage(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -908,7 +883,7 @@ Retrieves a paginated list of payment pages with optional `filter` and `sort` pa
 ```ts
 const pages = await paymish.paymentPages.getPaymentPages(
   { status: "Published", page: 1, limit: 10, sort: "DESC" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -924,7 +899,7 @@ Retrieves details for a specific payment page by ID or an object containing `pag
 ```ts
 const pageDetails = await paymish.paymentPages.getPageDetails(
   { pageId: 15 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -949,7 +924,7 @@ const updatePayload: UpdatePaymentPageObjectPayload = {
 };
 
 const updated = await paymish.paymentPages.updatePaymentPage(updatePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -967,7 +942,7 @@ Updates the publication status of a payment page.
 ```ts
 await paymish.paymentPages.updatePageStatus(
   { pageId: 15, status: "Published" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -985,7 +960,7 @@ Marks a payment page as deleted or updates its deletion flag.
 ```ts
 await paymish.paymentPages.deletePage(
   { pageId: 15, isDeleted: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1001,7 +976,7 @@ Retrieves products associated with a payment page, with optional product search 
 ```ts
 const products = await paymish.paymentPages.getAssociatedProducts(
   { pageId: 15, searchProduct: "Ticket" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1025,7 +1000,7 @@ const productPayload: AddProductToPaymentPagePayload = {
 };
 
 const added = await paymish.paymentPages.addProductToPaymentPage(productPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1041,7 +1016,7 @@ Removes a product association from a payment page.
 ```ts
 const deletedProduct = await paymish.paymentPages.deleteProductFromPaymentPage(
   { paymentPageProductId: 501 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1070,7 +1045,7 @@ const dvaPayload: InitiateCheckoutDvaPayload = {
 };
 
 const dva = await paymish.paymentPages.initiateCheckoutDynamicVirtualAccount(dvaPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1084,7 +1059,7 @@ Retrieves a list of payment pages via the transaction service.
 
 ```ts
 const txPages = await paymish.paymentPages.listPaymentPages({
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1100,7 +1075,7 @@ Creates a payment page via the transaction service.
 ```ts
 const createdTxPage = await paymish.paymentPages.createPaymentPageTransactionService(
   { name: "Quick Checkout Page" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1136,7 +1111,7 @@ const payload: CreatePlanPayload = {
 };
 
 const created = await paymish.plans.createPlan(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1152,7 +1127,7 @@ Retrieves a paginated list of payment plans with optional filter parameters.
 ```ts
 const plans = await paymish.plans.getPlans(
   { status: "Active", interval: "Monthly", page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1167,7 +1142,7 @@ Retrieves detailed information for a specific plan by ID or an object containing
 
 ```ts
 const plan = await paymish.plans.getPlanDetails(25, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1199,7 +1174,7 @@ const updatePayload: UpdatePlanDetailsPayload = {
 };
 
 const updated = await paymish.plans.updatePlanDetails(updatePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1223,7 +1198,7 @@ const deletePayload: DeletePlanPayload = {
 };
 
 const deleted = await paymish.plans.deletePlan(deletePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1239,7 +1214,7 @@ Retrieves a list of payment plans via the transaction service.
 ```ts
 const txPlans = await paymish.plans.listPlansTransactionService(
   { page: 1, limit: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1255,7 +1230,7 @@ Creates a new payment plan via the transaction service.
 ```ts
 const createdTxPlan = await paymish.plans.createPlanTransactionService(
   { name: "Starter Plan" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1291,7 +1266,7 @@ const payload: CreateProductPayload = {
 };
 
 const created = await paymish.products.createProduct(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1307,7 +1282,7 @@ Retrieves a paginated list of products with optional filter and pagination param
 ```ts
 const products = await paymish.products.getProducts(
   { status: true, quantityType: "Limited", limit: 10, page: 1 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1322,7 +1297,7 @@ Retrieves detailed information for a specific product by ID or an object contain
 
 ```ts
 const product = await paymish.products.getProductDetails("PROD_001", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1378,7 +1353,7 @@ const updatePayload: UpdateProductDetailsPayload = {
 };
 
 const updated = await paymish.products.updateProductDetails(updatePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1402,7 +1377,7 @@ const deletePayload: ProductStatusActionPayload = {
 };
 
 await paymish.products.deleteProduct(deletePayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1420,7 +1395,7 @@ Archives or unarchives an existing product.
 ```ts
 await paymish.products.archiveProduct(
   { productId: "PROD_001", status: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1441,7 +1416,7 @@ formData.append("productId", "PROD_001");
 formData.append("media", new Blob(["image-bytes"], { type: "image/png" }), "keyboard.png");
 
 const uploaded = await paymish.products.productUploadMedia(formData, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1456,7 +1431,7 @@ Retrieves media items associated with a specific product.
 
 ```ts
 const mediaList = await paymish.products.getProductMedia("PROD_001", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1474,7 +1449,7 @@ Deletes or updates the status of an existing product media item.
 ```ts
 await paymish.products.deleteProductMedia(
   { mediaId: "MED_101", status: false },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1489,7 +1464,7 @@ Retrieves inventory details for a specific product.
 
 ```ts
 const inventory = await paymish.products.getProductInventoryDetails("PROD_001", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1510,7 +1485,7 @@ downloadForm.append("productId", "PROD_002");
 downloadForm.append("media", new Blob(["ebook-content"], { type: "application/pdf" }), "guide.pdf");
 
 const addedFile = await paymish.products.addDigitalDownloadFiles(downloadForm, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1525,7 +1500,7 @@ Retrieves digital download files associated with a specific product.
 
 ```ts
 const files = await paymish.products.getDigitalDownloadFiles("PROD_002", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1548,7 +1523,7 @@ await paymish.products.renameDigitalDownloadFiles(
     digitalDownloadFileId: "FILE_12",
     fileName: "updated-guide.pdf",
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1571,7 +1546,7 @@ await paymish.products.deleteDigitalDownloadFiles(
     digitalDownloadFileId: "FILE_12",
     status: false,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1594,7 +1569,7 @@ await paymish.products.setDownloadLinkExpiry(
     isDownloadLinkExpiry: true,
     downloadLinkExpiryDuration: "7d",
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1617,7 +1592,7 @@ await paymish.products.addDeliveryFees(
     location: "Lagos",
     fees: "2500",
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1632,7 +1607,7 @@ Retrieves delivery fees for a specific product.
 
 ```ts
 const fees = await paymish.products.getDeliveryFees("PROD_001", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1680,7 +1655,7 @@ await paymish.products.deleteDeliveryFees(
     deliveryFeesId: "FEE_05",
     status: false,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1695,7 +1670,7 @@ Checks whether a product slug already exists.
 
 ```ts
 const slugResult = await paymish.products.slugExist("wireless-mechanical-keyboard", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1731,7 +1706,7 @@ const discountPayload: AddDiscountCodePayload = {
 };
 
 const createdCode = await paymish.products.addDiscountCode(discountPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1747,7 +1722,7 @@ Retrieves discount codes filtered by optional query parameters (`productId`, `co
 ```ts
 const codes = await paymish.products.getDiscountCodes(
   { productId: "PROD_001", code: "SAVE10" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1763,7 +1738,7 @@ Updates details for an existing discount code.
 ```ts
 await paymish.products.updateDiscountCodeDetails(
   { discountCodeId: "DISC_01", value: 15 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1816,7 +1791,7 @@ const params: GetRecipientListParams = {
 };
 
 const recipients = await paymish.recipients.getRecipientList(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1831,7 +1806,7 @@ Retrieves details for a specific transfer recipient by recipient code string or 
 
 ```ts
 const recipient = await paymish.recipients.getRecipientDetails("RCP_12345", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1846,7 +1821,7 @@ Deletes a transfer recipient by recipient ID or an object containing `recipientI
 
 ```ts
 await paymish.recipients.deleteRecipient("RCP_ID_99", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1870,7 +1845,7 @@ const blacklistPayload: BlacklistRecipientPayload = {
 };
 
 const updated = await paymish.recipients.blacklistRecipient(blacklistPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1902,7 +1877,7 @@ const params: ListSettlementsParams = {
 };
 
 const settlements = await paymish.settlements.listSettlements(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1922,7 +1897,7 @@ Retrieves transactions associated with a specific settlement reference, with opt
 const txList = await paymish.settlements.listSettlementTransactions(
   "PAY_987654321",
   { page: 1, limit: 15 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -1965,7 +1940,7 @@ const payload: CreateSplitPagePayload = {
 };
 
 const created = await paymish.splitPages.createSplitPage(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -1996,7 +1971,7 @@ const params: GetAllSplitPagesParams = {
 };
 
 const pages = await paymish.splitPages.getAllSplitPages(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2011,7 +1986,7 @@ Retrieves a split page by its ID or an object containing `id`.
 
 ```ts
 const page = await paymish.splitPages.getSplitPageById(42, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2029,7 +2004,7 @@ Updates an existing split page by ID (accepts (`id`, `payload`, `options`) or a 
 const updated = await paymish.splitPages.updateSplitPage(
   42,
   { name: "Updated Tuition Split Page", active: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2044,7 +2019,7 @@ Deletes a split page by ID or an object containing `id`.
 
 ```ts
 await paymish.splitPages.deleteSplitPage(42, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2064,7 +2039,7 @@ Adds a subaccount to an existing split page.
 await paymish.splitPages.addSubaccountToSplitPage(
   42,
   { share: 15, sub_account_id: "ACCT_SUB_02" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2084,7 +2059,7 @@ Updates an existing subaccount configuration on a split page.
 await paymish.splitPages.updateSubaccountInSplitPage(
   42,
   { share: 25, sub_account_id: "ACCT_SUB_02" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2099,7 +2074,7 @@ Deletes or removes a subaccount from a split page.
 
 ```ts
 await paymish.splitPages.deleteSubaccountFromSplitPage(42, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2133,7 +2108,7 @@ const payload: CreateSubaccountPayload = {
 };
 
 const created = await paymish.subaccounts.createSubaccount(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2163,7 +2138,7 @@ const params: GetAllSubaccountsParams = {
 };
 
 const subaccounts = await paymish.subaccounts.getAllSubaccounts(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2178,7 +2153,7 @@ Retrieves a subaccount by its its ID or an object containing `id`.
 
 ```ts
 const subaccount = await paymish.subaccounts.getSubaccountById(88, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2196,7 +2171,7 @@ Updates an existing subaccount by ID (accepts `(id, payload, options)` or a sing
 const updated = await paymish.subaccounts.updateSubaccount(
   88,
   { percentage_charge: 20, active: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2211,7 +2186,7 @@ Deletes a subaccount by its ID or an object containing `id`.
 
 ```ts
 await paymish.subaccounts.deleteSubaccount(88, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2247,7 +2222,7 @@ const params: GetAllSubscriptionsParams = {
 };
 
 const subscriptions = await paymish.subscription.getAllSubscriptions(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2287,7 +2262,7 @@ const payload: CreateSubscriptionPayload = {
 };
 
 const created = await paymish.subscription.createSubscription(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2302,7 +2277,7 @@ Retrieves a subscription by its ID or an object containing `id`.
 
 ```ts
 const sub = await paymish.subscription.getSubscriptionById(101, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2320,7 +2295,7 @@ Updates an existing subscription by ID (accepts `(id, payload, options)` or a si
 const updated = await paymish.subscription.updateSubscription(
   101,
   { status: "canceled" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2335,7 +2310,7 @@ Deletes a subscription by its ID or an object containing `id`.
 
 ```ts
 await paymish.subscription.deleteSubscription(101, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2372,7 +2347,7 @@ const params: GetTransactionDocumentsParams = {
 };
 
 const transactions = await paymish.transaction.getDocuments(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2415,7 +2390,7 @@ const cardPayload: TransactionWithCardPayload = {
 };
 
 const tx = await paymish.transaction.transactionWithCard(cardPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2451,7 +2426,7 @@ const nddPayload: TransactionWithNddPayload = {
 };
 
 const tx = await paymish.transaction.transactionWithNdd(nddPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2489,7 +2464,7 @@ const qrPayload: TransactionWithQrPayload = {
 };
 
 const tx = await paymish.transaction.transactionWithQr(qrPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2506,7 +2481,7 @@ Retrieves the list of available banks.
 ```ts
 const banks = await paymish.transaction.getBankList(
   { isLive: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2547,7 +2522,7 @@ const bankPayload: TransactionWithBankPayload = {
 };
 
 const tx = await paymish.transaction.transactionWithBank(bankPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2570,7 +2545,7 @@ const verifiedBank = await paymish.transaction.verifyBankDetails(
     AccountNumber: "0123456789",
     isLive: true,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2602,7 +2577,7 @@ const ussdTx = await paymish.transaction.transactionWithUssd(
     channel: "USSD",
     amount: 5000,
   },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2620,7 +2595,7 @@ Verifies the status of a USSD transaction.
 ```ts
 const ussdStatus = await paymish.transaction.verifyUssdTransaction(
   { ussdTransactionId: "USSD_TX_001", isLive: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2638,7 +2613,7 @@ Refunds a transaction (full or partial) by transaction reference.
 ```ts
 const refund = await paymish.transaction.refundTransaction(
   { transactionRef: "TX_REF_001", amount: 5000 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2663,7 +2638,7 @@ Retrieves a paginated list of refunds with optional status, amount, refund refer
 ```ts
 const refunds = await paymish.transaction.getRefundList(
   { businessId: 10, limit: 15, page: 1 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2682,7 +2657,7 @@ Retrieves refund details using a business ID and either a transaction `reference
 ```ts
 const details = await paymish.transaction.getRefundDetails(
   { businessId: 10, reference: "TX_REF_001" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2700,7 +2675,7 @@ Retrieves refund details by business ID and refund reference.
 ```ts
 const refundByRef = await paymish.transaction.getRefundByReference(
   { businessId: 10, reference: "REF_123" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2718,7 +2693,7 @@ Verifies a bank account using a bank code and account number.
 ```ts
 const account = await paymish.transaction.verifyAccount(
   { bankCode: "058", accountNumber: "0123456789" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2735,7 +2710,7 @@ Retrieves debit accounts and their balances.
 ```ts
 const debitAccounts = await paymish.transaction.getDebitAccounts(
   { isLive: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2753,7 +2728,7 @@ Retrieves scheduled transactions for a given schedule ID.
 ```ts
 const scheduled = await paymish.transaction.getScheduledTransactions(
   { scheduleId: "SCH_001", isLive: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2770,7 +2745,7 @@ Verifies a transaction using its unique reference string.
 
 ```ts
 const verified = await paymish.transactions.verifyTransaction("TX_REF_9001", {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2793,7 +2768,7 @@ const params: TransactionQueryParams = {
 };
 
 const stats = await paymish.transactions.getTransactionStatistics(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2809,7 +2784,7 @@ Exports transaction records as CSV data with optional query filters.
 ```ts
 const csvExport = await paymish.transactions.exportTransactionsCsv(
   { businessId: 10, status: "completed" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2824,7 +2799,7 @@ Retrieves the list of banks supported on PayPlus.
 
 ```ts
 const payPlusBanks = await paymish.transactions.listPayPlusBanks(undefined, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2839,7 +2814,7 @@ Fetches a single transaction record by its ID.
 
 ```ts
 const transaction = await paymish.transactions.fetchTransaction(504, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2856,7 +2831,7 @@ Retrieves the list of banks available for transfers.
 
 ```ts
 const banks = await paymish.transfer.getAllBanks(undefined, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2892,7 +2867,7 @@ const payload: CreateSingleTransferPayload = {
 };
 
 const transfer = await paymish.transfer.createSingleTransfer(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2921,7 +2896,7 @@ const params: GetTransferListParams = {
 };
 
 const list = await paymish.transfer.getTransferList(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -2938,7 +2913,7 @@ Retrieves the transfer balance for a business.
 ```ts
 const balance = await paymish.transfer.getBalance(
   { businessId: 10 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2955,7 +2930,7 @@ Retrieves details for a specific transfer using its `transferCode`.
 ```ts
 const details = await paymish.transfer.getTransferDetails(
   { transferCode: "TRF_CODE_001" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -2989,7 +2964,7 @@ const bulkPayload: SubmitBulkTransferPayload = {
 };
 
 const bulkResult = await paymish.transfer.submitBulkTransfer(bulkPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3015,7 +2990,7 @@ const params: TransfersListParams = {
 };
 
 const transfers = await paymish.transfers.listTransfers(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3031,7 +3006,7 @@ Retrieves a list of transfer recipients with optional query parameters.
 ```ts
 const recipients = await paymish.transfers.listRecipients(
   { businessId: 10, page: 1, limit: 25 },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -3048,7 +3023,7 @@ Retrieves available utility biller groups with optional query parameters.
 
 ```ts
 const billerGroups = await paymish.utility.fetchBillerGroups(undefined, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3063,7 +3038,7 @@ Retrieves billers belonging to a specific biller group ID.
 
 ```ts
 const billers = await paymish.utility.fetchBillersByGroupId(3, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3078,7 +3053,7 @@ Retrieves utility packages or bundles available for a specific biller ID.
 
 ```ts
 const packages = await paymish.utility.fetchPackagesByBillerId(14, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3104,7 +3079,7 @@ const lookupPayload: UtilityCustomerLookupPayload = {
 };
 
 const customerInfo = await paymish.utility.customerLookup(lookupPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3141,7 +3116,7 @@ const paymentPayload: ProcessUtilityPaymentPayload = {
 };
 
 const payment = await paymish.utility.processPayment(paymentPayload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3158,7 +3133,7 @@ Checks the status and details of a utility payment using its `paymentReference`.
 ```ts
 const status = await paymish.utility.paymentLookup(
   { paymentReference: "UTL_PAY_20261207_01" },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -3184,7 +3159,7 @@ const params: ListVirtualAccountsParams = {
 };
 
 const accounts = await paymish.virtualAccounts.listVirtualAccounts(params, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3213,7 +3188,7 @@ const payload: CreateVirtualAccountPayload = {
 };
 
 const created = await paymish.virtualAccounts.createVirtualAccount(payload, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3228,7 +3203,7 @@ Retrieves virtual account details by ID.
 
 ```ts
 const account = await paymish.virtualAccounts.getVirtualAccount(19, {
-  headers: { Authorization: "Bearer YOUR_TOKEN" },
+  headers: { Authorization: "Bearer YOUR_SECRET_KEY" },
 });
 ```
 
@@ -3249,7 +3224,7 @@ Updates an existing virtual account by ID.
 const updated = await paymish.virtualAccounts.updateVirtualAccount(
   19,
   { accountName: "Kelechi Obi - Tuition", active: true },
-  { headers: { Authorization: "Bearer YOUR_TOKEN" } }
+  { headers: { Authorization: "Bearer YOUR_SECRET_KEY" } }
 );
 ```
 
@@ -3279,7 +3254,6 @@ try {
 }
 ```
 
-**Note:** In `errors.ts`, `requestData ? sanitize(requestData) : null` also turns an empty object `{}` or `0` into `null` if you ever pass a falsy non-null payload. This is worth keeping in mind if you add tests for `PaymishError`.
 ---
 
 ## Advanced Per-Request Configuration
@@ -3288,10 +3262,7 @@ SDK resource methods accept an optional `options` argument that allows overridin
 
 ```ts
 await paymish.business.getDetails({
-  headers: {
-    Authorization: "Bearer YOUR_SECRET_KEY",
-    "X-Custom-Header": "CustomValue",
-  },
+  headers: { "X-Custom-Header": "CustomValue" },
   customTimeout: 3000, // Enforce a 3-second timeout for this request only
 });
 ```
