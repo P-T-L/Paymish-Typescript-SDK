@@ -6,6 +6,8 @@ export type CheckoutAmount = string | number;
 export interface InitializeTransactionPayload {
   email: string;
   amount: CheckoutAmount;
+  /** The code of the webhook to tell about this payment, or "all". Leave it out to tell only the default one. */
+  webhook?: string;
   [key: string]: unknown;
 }
 
@@ -13,6 +15,8 @@ export interface InitializeDvaPayload {
   email: string;
   amount: CheckoutAmount;
   reference?: string;
+  /** The code of the webhook to tell about this payment, or "all". Leave it out to tell only the default one. */
+  webhook?: string;
   [key: string]: unknown;
 }
 
